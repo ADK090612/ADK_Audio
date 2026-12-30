@@ -206,7 +206,7 @@
     <string name="delay_range">%1$d–%2$d ms</string>
     <string name="delay_ms">%1$d ms</string>
     <string name="reverb_hf">HF reverb level</string>
-    <string name="harman_auto">Auto · Harman</string>
+    <string name="harman_auto">Device auto EQ</string>
     <string name="earphone_search">Search earphones or headphones</string>
     <string name="anc_on">ANC on</string>
     <string name="anc_off">ANC off</string>
@@ -214,7 +214,7 @@
     <string name="anc_unspecified">Mode unspecified</string>
     <string name="choose_anc">Choose the current noise mode. Saved for this output.</string>
     <string name="earphone_missing">Select a single earphone or headphone output.</string>
-    <string name="no_measurement">No matching measurements</string>
+    <string name="no_measurement">No matching EQ profiles</string>
     <string name="restore_curve">Restore correction</string>
     <string name="adjusted">Adjusted</string>
     <string name="front">Front · 1 m</string>
@@ -227,10 +227,10 @@
     <string name="register_earphone">Register earphones or headphones</string>
     <string name="unregister_earphone">Remove registered model</string>
     <string name="profile_model_hint">Auto EQ will suggest this model first.</string>
-    <string name="model_only">Save name without measurements</string>
+    <string name="model_only">Save name without EQ data</string>
     <string name="temp_earphone">Unidentified device · This connection only</string>
     <string name="eq_notifications">EQ notification settings</string>
-    <string name="earphone_sources">Earphone and headphone measurements</string>
+    <string name="earphone_sources">Earphone and headphone EQ sources</string>
     <string name="save_with_model">Copy profile with model</string>
     <string name="eq_mine">My EQs</string>
     <string name="eq_name">EQ name</string>
@@ -300,4 +300,5 @@
     <string name="output_choose">Use this output</string>
     <string name="output_choose_body">Select the output currently playing in Android. This only changes ADK settings and does not reroute playback.</string>
     <string name="output_choose_hint">If the output is unknown, use the check button beside the device to select it.</string>
+    <string name="opra_description">OPRA shares community EQ profiles. Adapted for ten bands.</string>
 </resources>

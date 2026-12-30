@@ -12,7 +12,7 @@ class RouteRecoveryTest {
     private val connected = listOf(speaker,headset)
     private val phone = Profile(id="phone",deviceKey=speaker.key,automatic=true)
     private val buds = Profile(id="buds",deviceKey=headset.key,automatic=true,spatial=true)
-    private val tuning = EarphoneTuning("galaxy-buds4-pro/ON")
+    private val tuning = EarphoneTuning("galaxy-buds3/ON")
     private val settings = Settings(earphones=mapOf("buds" to tuning))
     private val choice = RouteProfiles(listOf(baseProfile,phone,buds),settings,null)
     private fun route(o: Output) = mediaRoutes(connected,listOf(o),Evidence.EXPECTED)

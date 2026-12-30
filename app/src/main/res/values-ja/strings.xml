@@ -206,7 +206,7 @@
     <string name="delay_range">%1$d–%2$d ms</string>
     <string name="delay_ms">%1$d ms</string>
     <string name="reverb_hf">高域の残響レベル</string>
-    <string name="harman_auto">自動 · Harman</string>
+    <string name="harman_auto">機器の自動EQ</string>
     <string name="earphone_search">イヤホン・ヘッドホンを検索</string>
     <string name="anc_on">ANC オン</string>
     <string name="anc_off">ANC オフ</string>
@@ -214,7 +214,7 @@
     <string name="anc_unspecified">モード未記載</string>
     <string name="choose_anc">現在のノイズ制御を選択してください。出力ごとに保存します。</string>
     <string name="earphone_missing">イヤホンかヘッドホンを1つ選択してください。</string>
-    <string name="no_measurement">一致する測定なし</string>
+    <string name="no_measurement">一致するEQプロファイルなし</string>
     <string name="restore_curve">補正を復元</string>
     <string name="adjusted">調整済み</string>
     <string name="front">正面 1 m</string>
@@ -227,10 +227,10 @@
     <string name="register_earphone">イヤホン・ヘッドホンを登録</string>
     <string name="unregister_earphone">機種の登録を解除</string>
     <string name="profile_model_hint">自動EQで優先表示します。</string>
-    <string name="model_only">測定なしで名前のみ保存</string>
+    <string name="model_only">EQデータなしで名前を登録</string>
     <string name="temp_earphone">機器不明 · 今回のみ</string>
     <string name="eq_notifications">EQ 通知設定</string>
-    <string name="earphone_sources">イヤホン・ヘッドホンの測定データ</string>
+    <string name="earphone_sources">イヤホン・ヘッドホンのEQ出典</string>
     <string name="save_with_model">機種を含めてプロファイルをコピー</string>
     <string name="eq_mine">マイEQ</string>
     <string name="eq_name">EQ名</string>
@@ -300,4 +300,5 @@
     <string name="output_choose">この出力を使用</string>
     <string name="output_choose_body">Androidで再生中の出力を選んでください。ADKの設定のみを変更し、再生経路は変更しません。</string>
     <string name="output_choose_hint">出力を確認できない場合は、機器のチェックボタンで選択してください。</string>
+    <string name="opra_description">OPRAはコミュニティのEQプロファイルを共有します。10バンド用に調整しました。</string>
 </resources>

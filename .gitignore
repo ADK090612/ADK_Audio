@@ -31,6 +31,8 @@ local.properties
 *.keystore
 *.log
 *.hprof
+__pycache__/
+*.py[cod]
 
 # Publish only source attribution and reviewed validation notes from docs.
 /docs/*

@@ -16,8 +16,19 @@ internal object RemoveLegacyMix : androidx.datastore.core.DataMigration<Preferen
         currentData.toMutablePreferences().apply { remove(obsolete) }.toPreferences()
     override suspend fun cleanUp() = Unit
 }
+
+internal object RemoveRetiredTunings : androidx.datastore.core.DataMigration<Preferences> {
+    private val key = stringSetPreferencesKey("earphone_tunings_v1")
+    private fun retired(row: String) = row.split('|', limit = 3).getOrNull(1) in EarphoneCatalog.retiredModels
+    override suspend fun shouldMigrate(currentData: Preferences) = currentData[key].orEmpty().any(::retired)
+    override suspend fun migrate(currentData: Preferences) = currentData.toMutablePreferences().apply {
+        this[key] = currentData[key].orEmpty().filterNot(::retired).toSet()
+    }.toPreferences()
+    override suspend fun cleanUp() = Unit
+}
+
 private val Context.store by preferencesDataStore("adk_settings_v1",
-    produceMigrations = { listOf(RemoveLegacyMix) })
+    produceMigrations = { listOf(RemoveLegacyMix, RemoveRetiredTunings) })
 
 class LevelConverters {
     @TypeConverter fun encodeRoom(value: RoomSpec) = value.json().toString()
@@ -111,7 +122,7 @@ interface Profiles {
     }
 }
 
-@Database(entities = [Profile::class, EqPreset::class], version = 7, exportSchema = true)
+@Database(entities = [Profile::class, EqPreset::class], version = 8, exportSchema = true)
 @TypeConverters(LevelConverters::class)
 abstract class AudioDatabase : RoomDatabase() {
     abstract fun profiles(): Profiles
@@ -169,9 +180,21 @@ internal val addEqPresets = object : androidx.room.migration.Migration(6, 7) {
     }
 }
 
+internal val retireUnavailableCurves = object : androidx.room.migration.Migration(7, 8) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        for ((id, name) in EarphoneCatalog.retiredModels) {
+            // Saved presets already contain all ten absolute bands. Preserve
+            // them verbatim as manual EQ instead of binding to a different mode.
+            db.execSQL("UPDATE eq_presets SET curveId = NULL WHERE curveId = ?", arrayOf(id))
+            db.execSQL("UPDATE profiles SET earphoneId = ? WHERE earphoneId = ?", arrayOf("custom:$name", id))
+        }
+    }
+}
+
 class AudioRepository(private val context: Context) {
     private val db = Room.databaseBuilder(context, AudioDatabase::class.java, "adk_audio.db")
-        .addMigrations(preserveEq, addVenues, addStage, addRoom, addEarphoneModel, addEqPresets).build()
+        .addMigrations(preserveEq, addVenues, addStage, addRoom, addEarphoneModel, addEqPresets,
+            retireUnavailableCurves).build()
     val profiles = db.profiles()
     val eqPresets = profiles.observeEq()
     val all = profiles.observe().map { list ->

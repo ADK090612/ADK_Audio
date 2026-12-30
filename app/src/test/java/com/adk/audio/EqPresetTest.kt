@@ -6,7 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EqPresetTest {
-    private val buds = EarphoneCatalog.find("galaxy-buds3-pro/ON")!!
+    private val buds = EarphoneCatalog.find("galaxy-buds3-pro/UNSPECIFIED")!!
     private val sony = EarphoneCatalog.find("oe-wh-1000xm5/UNSPECIFIED")!!
     private val manual = Profile(levels = Levels(mapOf(1000000 to 130, 16000000 to -50)), preampDb = -4f)
     private val pop = EqPreset.capture("  나만의 EQ  ", manual, null)
@@ -22,11 +22,11 @@ class EqPresetTest {
         assertEquals(-4f,pop.preampDb,0f)
     }
 
-    @Test fun separateHarmanTargetsAndCalibratedHeadphones() {
-        assertEquals(36, EarphoneCatalog.curves.filter { it.source == Source.G }.map { it.model }.distinct().size)
-        assertEquals("Harman IE 2019", buds.target)
-        assertEquals("Harman OE 2018", sony.target)
-        assertEquals(-660, sony.correction.byFrequency[125000])
+    @Test fun licensedProfilesStillIncludeCalibratedHeadphones() {
+        assertEquals(36, EarphoneCatalog.curves.filter { it.model.startsWith("oe-") }.map { it.model }.distinct().size)
+        assertEquals("OPRA EQ", buds.target)
+        assertEquals("OPRA EQ", sony.target)
+        assertEquals(-490, sony.correction.byFrequency[125000])
         val on = EarphoneCatalog.find("oe-life-q30/ON")!!
         val off = EarphoneCatalog.find("oe-life-q30/OFF")!!
         assertNotEquals(on.correction, off.correction)
@@ -38,7 +38,7 @@ class EqPresetTest {
         assertEquals(pop.adapt("헤드폰", sony).first, second)
         assertEquals(first, second.adapt("이어폰", buds).first)
         assertEquals(first, first.adapt("이어폰", buds).first)
-        assertEquals(250, second.levels.byFrequency[1000000])
+        assertEquals(130 + sony.correction.byFrequency.getValue(1000000), second.levels.byFrequency[1000000])
         assertEquals(-50, second.levels.byFrequency[16000000])
         assertEquals(130, pop.levels.byFrequency[1000000])
         assertNull(pop.curveId)
@@ -53,7 +53,8 @@ class EqPresetTest {
         val (copy,limited) = snap.adapt("Copy",sony)
         assertFalse(limited)
         assertEquals(180, snap.levels.byFrequency[125000])
-        assertEquals(-410, copy.levels.byFrequency[125000])
+        assertEquals(180 - buds.correction.byFrequency.getValue(125000) +
+            sony.correction.byFrequency.getValue(125000), copy.levels.byFrequency[125000])
         assertEquals(tuning,snap.tuning())
         assertEquals(setOf(125000),copy.tuning().edits.byFrequency.keys)
         val max = pop.copy(levels = pop.levels.with(1000000,1500))
@@ -79,5 +80,27 @@ class EqPresetTest {
         assertTrue(runCatching { pop.copy(name = " ") }.isFailure)
         assertTrue(runCatching { pop.copy(name = "x".repeat(49)) }.isFailure)
         assertTrue(runCatching { pop.copy(levels = Levels()) }.isFailure)
+    }
+
+    @Test fun retiredBackupPreservesAbsoluteBandsAsManualEq() {
+        val saved = pop.adapt("Saved", buds).first
+        val json = ProfileJson.encode(listOf(baseProfile), listOf(saved))
+        for (id in EarphoneCatalog.retiredModels.keys) {
+            val restored = ProfileJson.archive(json.replace(buds.id, id)).presets.single()
+            assertEquals(saved.copy(curveId = null), restored)
+            assertEquals(saved.levels, restored.applyManual(manual).levels)
+            assertNull(EqFrame(manual, null).load(restored).tuning)
+        }
+    }
+
+    @Test fun retiredRegisteredModelsKeepTheirNamesWithoutAutomaticCorrection() {
+        for ((id, name) in EarphoneCatalog.retiredModels) {
+            val p = manual.copy(name = "Old model", earphoneId = id, spatial = true, wet = 42)
+            val restored = ProfileJson.decode(ProfileJson.encode(listOf(p))).single()
+            assertEquals("custom:$name", restored.earphoneId)
+            assertEquals(p.levels, restored.levels)
+            assertEquals(p.spatial, restored.spatial)
+            assertEquals(p.wet, restored.wet)
+        }
     }
 }

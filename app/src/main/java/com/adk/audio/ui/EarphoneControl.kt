@@ -1,6 +1,8 @@
 package com.adk.audio.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -10,6 +12,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -83,8 +88,23 @@ internal fun EarphonePicker(active: EarphoneCurve?, device: String, hint: String
             }
         }
         choice?.takeIf { it in rows }?.let {
-            Caption(it.name + " · " + it.modeLabel() + " · " + it.target + " · " + it.source.credit)
+            Caption(it.credit, highlight = true)
+            Caption(it.name + " · " + it.modeLabel() + " · " + it.target)
             if (!copying) MiniCurve(-15f, 15f) { it.correction.byFrequency.values.toList() }
         }
+        OpraCredit()
     }
+}
+
+@Composable
+internal fun OpraCredit() {
+    val link = LocalUriHandler.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Image(painterResource(R.drawable.opra_logo), "OPRA",
+            Modifier.background(Color.White).padding(4.dp).width(62.dp).height(25.dp))
+        TextButton(onClick = { runCatching { link.openUri("https://github.com/opra-project/OPRA") } }) {
+            Text("OPRA · CC BY-SA 4.0")
+        }
+    }
+    Caption(str(R.string.opra_description))
 }

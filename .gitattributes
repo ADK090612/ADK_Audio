@@ -1,0 +1,7 @@
+# Keep the offline EQ input and generated outputs reproducible across platforms.
+app/src/main/assets/earphone_eq/* text eol=lf
+app/src/main/assets/earphone_eq/OPRA_LICENSE.md whitespace=-blank-at-eof
+app/src/main/java/com/adk/audio/data/OpraEarphones.kt text eol=lf
+docs/EARPHONE_SOURCES.csv text eol=lf
+tools/earphone_catalog.py text eol=lf
+tools/test_earphone_catalog.py text eol=lf

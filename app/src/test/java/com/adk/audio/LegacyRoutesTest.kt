@@ -41,7 +41,7 @@ class LegacyRoutesTest {
         assertEquals(Evidence.SELECTED, route.evidence)
         assertEquals(usb, route.single)
         val profile = Profile(id = "dac", deviceKey = "usb", automatic = true)
-        val tuning = EarphoneTuning("galaxy-buds4-pro/ON")
+        val tuning = EarphoneTuning("galaxy-buds3/ON")
         val prefs = Settings(earphones = mapOf("usb" to tuning))
         assertEquals(tuning.applyTo(profile), RouteProfiles(listOf(baseProfile, profile), prefs, null).effective(route))
         val reordered = resolver.update(listOf(usb, phone), local)

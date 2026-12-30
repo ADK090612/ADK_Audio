@@ -90,13 +90,16 @@ object ProfileJson {
             val item = eqs.getJSONObject(i)
             EqPreset(item.get("name") as String, decodeLevels(item.getJSONArray("bands")),
                 item.get("autoGain") as Boolean, (item.get("preamp") as Number).toFloat(),
-                if (item.isNull("curve")) null else item.get("curve") as String)
+                if (item.isNull("curve")) null else (item.get("curve") as String)
+                    .takeUnless { it in EarphoneCatalog.retiredModels })
         }
         fun profile(item: JSONObject): Profile {
             val name = (item.get("name") as String).trim()
             require(name.length in 1..48 && name.none { it.isISOControl() })
             return Profile(name = name, favorite = item.get("favorite") as Boolean,
-                earphoneId = item.optString("earphoneId").takeIf { EarphoneCatalog.find(it) != null ||
+                earphoneId = item.optString("earphoneId").let { id ->
+                    EarphoneCatalog.retiredModels[id]?.let { "custom:$it" } ?: id
+                }.takeIf { EarphoneCatalog.find(it) != null ||
                     (it.startsWith("custom:") && it.length in 8..55 && it.none(Char::isISOControl)) },
                 codec = RenderHint.valueOf(item.get("codec") as String),
                 preampDb = (item.get("preamp") as Number).toFloat().also { require(it in -24f..6f) },

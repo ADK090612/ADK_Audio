@@ -206,7 +206,7 @@
     <string name="delay_range">%1$d–%2$d ms</string>
     <string name="delay_ms">%1$d ms</string>
     <string name="reverb_hf">Reverberación de agudos</string>
-    <string name="harman_auto">Auto · Harman</string>
+    <string name="harman_auto">EQ automático del dispositivo</string>
     <string name="earphone_search">Buscar auriculares</string>
     <string name="anc_on">ANC activada</string>
     <string name="anc_off">ANC desactivada</string>
@@ -214,7 +214,7 @@
     <string name="anc_unspecified">Modo sin indicar</string>
     <string name="choose_anc">Elige el modo de ruido actual. Se guarda para esta salida.</string>
     <string name="earphone_missing">Selecciona una sola salida de auriculares.</string>
-    <string name="no_measurement">Sin mediciones</string>
+    <string name="no_measurement">No hay perfiles de EQ coincidentes</string>
     <string name="restore_curve">Restaurar corrección</string>
     <string name="adjusted">Ajustado</string>
     <string name="front">Frente · 1 m</string>
@@ -227,10 +227,10 @@
     <string name="register_earphone">Registrar modelo de auriculares</string>
     <string name="unregister_earphone">Quitar modelo registrado</string>
     <string name="profile_model_hint">Se sugerirá en el EQ automático.</string>
-    <string name="model_only">Guardar solo el nombre</string>
+    <string name="model_only">Guardar nombre sin datos de EQ</string>
     <string name="temp_earphone">Solo esta conexión</string>
     <string name="eq_notifications">Notificaciones de EQ</string>
-    <string name="earphone_sources">Mediciones de auriculares</string>
+    <string name="earphone_sources">Fuentes de EQ de auriculares</string>
     <string name="save_with_model">Copiar perfil con el modelo</string>
     <string name="eq_mine">Mis EQ</string>
     <string name="eq_name">Nombre del EQ</string>
@@ -300,4 +300,5 @@
     <string name="output_choose">Usar esta salida</string>
     <string name="output_choose_body">Selecciona la salida que reproduce Android. Esto solo cambia los ajustes de ADK y no redirige la reproducción.</string>
     <string name="output_choose_hint">Si la salida es desconocida, selecciónala con el botón de verificación del dispositivo.</string>
+    <string name="opra_description">OPRA comparte perfiles de EQ de la comunidad. Adaptados a diez bandas.</string>
 </resources>

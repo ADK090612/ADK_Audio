@@ -504,7 +504,7 @@ class UsbRegressionTest {
             assertEquals(AudioTrack.SUCCESS, track.setVolume(0f))
             track.play()
             audio.player(track)
-            val auto = EarphoneTuning("galaxy-buds4-pro/ON").applyTo(Profile())
+            val auto = EarphoneTuning("galaxy-buds3/ON").applyTo(Profile())
             var last = audio.state.value
             suspend fun checkState(p: Profile, condition: (EqualizerState) -> Boolean) {
                 audio.configure(true,p)

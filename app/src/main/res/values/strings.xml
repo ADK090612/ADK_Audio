@@ -206,7 +206,7 @@
     <string name="delay_range">%1$d–%2$d ms</string>
     <string name="delay_ms">%1$d ms</string>
     <string name="reverb_hf">고역 잔향 레벨</string>
-    <string name="harman_auto">자동 · Harman</string>
+    <string name="harman_auto">기기 자동 EQ</string>
     <string name="earphone_search">이어폰·헤드폰 기종 검색</string>
     <string name="anc_on">ANC 켬</string>
     <string name="anc_off">ANC 끔</string>
@@ -214,7 +214,7 @@
     <string name="anc_unspecified">모드 미표기</string>
     <string name="choose_anc">현재 소음 제어 모드를 직접 선택하세요. 이 출력에 저장됩니다.</string>
     <string name="earphone_missing">이어폰이나 헤드폰 한 대를 출력으로 선택하세요.</string>
-    <string name="no_measurement">일치하는 측정 없음</string>
+    <string name="no_measurement">일치하는 EQ 프로필 없음</string>
     <string name="restore_curve">보정값 복원</string>
     <string name="adjusted">미세 조정</string>
     <string name="front">정면 1 m</string>
@@ -227,10 +227,10 @@
     <string name="register_earphone">이어폰·헤드폰 기종 등록</string>
     <string name="unregister_earphone">기종 등록 해제</string>
     <string name="profile_model_hint">자동 EQ에서 이 모델을 먼저 표시합니다.</string>
-    <string name="model_only">측정값 없이 이름만 등록</string>
+    <string name="model_only">EQ 값 없이 이름만 등록</string>
     <string name="temp_earphone">기기 식별 불가 · 이번 연결에만 적용</string>
     <string name="eq_notifications">EQ 알림 설정</string>
-    <string name="earphone_sources">이어폰·헤드폰 측정 자료</string>
+    <string name="earphone_sources">이어폰·헤드폰 EQ 출처</string>
     <string name="save_with_model">기종을 포함해 기기 설정 복사</string>
     <string name="eq_mine">내 EQ</string>
     <string name="eq_name">EQ 이름</string>
@@ -300,4 +300,5 @@
     <string name="output_choose">이 출력 사용</string>
     <string name="output_choose_body">Android에서 실제로 재생 중인 출력을 선택하세요. ADK 설정에만 반영되며 재생 경로는 바꾸지 않습니다.</string>
     <string name="output_choose_hint">출력을 확인할 수 없으면 기기의 체크 버튼을 눌러 선택하세요.</string>
+    <string name="opra_description">OPRA: 커뮤니티가 공유하는 기기별 EQ. 10밴드에 맞게 조정했습니다.</string>
 </resources>
