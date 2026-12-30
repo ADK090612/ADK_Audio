@@ -1,4 +1,4 @@
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:insetLeft="29.8%" android:insetRight="29.8%" android:insetTop="41.4%" android:insetBottom="42.6%">
-    <bitmap android:src="@drawable/adk_mark" android:gravity="fill" android:filter="true"/>
+    android:insetLeft="14%" android:insetRight="14%" android:insetTop="14%" android:insetBottom="14%">
+    <bitmap android:src="@drawable/adk_icon" android:gravity="fill" android:filter="true"/>
 </inset>
