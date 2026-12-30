@@ -43,6 +43,7 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
     private var fallbackReason: String? = null
     private var equalizer: Equalizer? = null
     private var dynamics: DynamicsProcessing? = null
+    private var gainChannels = 0
     private var attached: Session? = null
     private var lastTarget: Levels? = null
     private var layout = emptyList<Int>()
@@ -60,6 +61,7 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
         equalizer = null
         dynamics?.dispose()
         dynamics = null
+        gainChannels = 0
     }
 
     private fun observe(effect: AudioEffect) {
@@ -79,23 +81,41 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
             return null
         }
         if (db == 0f && dynamics == null) return null
-        val effect = dynamics ?: run {
+        val old = dynamics
+        val effect = if (old == null || (write && old.channelCount != gainChannels)) run {
             check(write)
+            if (old != null) check(old.hasControl())
             val config = DynamicsProcessing.Config.Builder(
                 DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
                 false, 0, false, 0, false, 0, false
-            ).build()
-            DynamicsProcessing(0, session.id, config).also { dynamics = it; observe(it) }
-        }
+            ).setInputGainAllChannelsTo(db).build()
+            DynamicsProcessing(0, session.id, config).also {
+                try { check(it.hasControl() && it.setEnabled(true) == 0) }
+                catch (failure: RuntimeException) { it.release(); throw failure }
+                dynamics = it
+                gainChannels = it.channelCount
+                observe(it)
+                // Releasing a client is safe here; disabling the shared insert is not.
+                runCatching { old?.setControlStatusListener(null); old?.setEnableStatusListener(null); old?.release() }
+            }
+        } else old
         check(effect.hasControl())
         if (write) {
-            effect.setInputGainAllChannelsTo(db)
+            writeInputGain(effect, db)
             effect.turnOn()
         }
         check(effect.enabled && effect.hasControl())
-        check(effect.channelCount in 1..32)
-        for (i in 0 until effect.channelCount) check(abs(effect.getInputGainByChannelIndex(i) - db) < .06f)
+        val channels = effect.channelCount
+        check(channels in 1..32)
+        for (i in 0 until channels) check(abs(effect.getInputGainByChannelIndex(i) - db) < .06f)
+        check(effect.channelCount == channels)
         return db
+    }
+
+    private fun writeInputGain(effect: DynamicsProcessing, db: Float) {
+        val channels = effect.channelCount
+        check(channels in 1..32)
+        for (ch in 0 until channels) effect.setInputGainbyChannel(ch, db)
     }
 
     fun preview(profile: Profile, frequency: Int, mb: Int): Boolean {
@@ -107,21 +127,23 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
         val gain = profile.gainFor(graphic, projected)
         val pre = dynamics?.takeIf { it.hasControl() && it.enabled }
         val before = pre?.getInputGainByChannelIndex(0)
-        // Defer the first auto boost until commit when no attenuation stage exists yet.
-        if (profile.autoGain && gain < 0f && before == null) return false
-        if (before != null && gain < before) pre.setInputGainAllChannelsTo(gain)
+        // Defer both manual and auto boosts until commit when attenuation is unavailable.
+        if (gain < 0f && before == null) return false
+        if (pre != null && pre.channelCount != gainChannels) return false
+        // A reused session can acquire new channels even during a gesture.
+        if (before != null) writeInputGain(pre, minOf(before, gain))
         layout.forEachIndexed { index, center ->
             val band = index.toShort()
             val value = projected.byFrequency.getValue(center).toShort()
             if (eq.getBandLevel(band) != value) eq.setBandLevel(band, value)
         }
-        if (before != null && gain > before) pre.setInputGainAllChannelsTo(gain)
+        if (before != null && gain > before) writeInputGain(pre, gain)
         return true
     }
 
     fun channelCountChanged(before: Int): Boolean {
-        val processor = ten ?: return false
-        return runCatching { processor.effect.channelCount != before }.getOrDefault(true)
+        val processor = ten?.effect ?: dynamics ?: return false
+        return runCatching { processor.channelCount != before }.getOrDefault(true)
     }
 
     fun reconcile(
@@ -141,13 +163,20 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
         attached = session
         if (!mix && caps?.dynamics != false && equalizer == null && fallbackReason == null) {
             try {
-                val processor = ten ?: TenBandEffect(session, profile).also {
+                val processor = ten ?: TenBandEffect(session, profile, ::observe).also {
                     ten = it
                     it.effect.rearmOnAttach(session.id)
                     observe(it.effect)
                 }
                 return processor.reconcile(base, profile, write, stage)
             } catch (e: RuntimeException) {
+                val processor = ten
+                if (processor != null && runCatching { processor.effect.hasControl() && processor.effect.enabled }.getOrDefault(false)) {
+                    // A transient native layout race must not turn a working insert into bypass.
+                    processor.invalidate()
+                    return base.copy(phase = EffectPhase.FAILED, control = true, enabled = true,
+                        error = e.javaClass.simpleName)
+                }
                 ten?.effect?.dispose()
                 ten = null
                 fallbackReason = e.message?.takeIf { it.startsWith("setEnabled(") } ?: e.javaClass.simpleName
@@ -181,8 +210,8 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
             // Establish additional attenuation first. Release it only once the previous boost is gone.
             val oldGain = runCatching { dynamics?.getInputGainByChannelIndex(0) }.getOrNull() ?: 0f
             val beforeWrite = if (write && !mix && desiredGain < 0f) runCatching {
-                if (desiredGain < oldGain) gain(session, desiredGain, true)
-                else gain(session, oldGain, false) // verify the existing attenuation before boosting
+                // Seed every current channel before touching boosts, including newly added ones.
+                gain(session, minOf(desiredGain, oldGain), true)
             } else null
             fun writeBands(target: BandPlan) {
                 lastTarget = target.levels
@@ -195,7 +224,7 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
                 layout = centers
                 minMb = low
                 maxMb = high
-                if (profile.autoGain && beforeWrite?.isFailure == true)
+                if (beforeWrite?.isFailure == true)
                     plan = mixBandPlan(profile, centers, low, high).copy(limited = true)
                 writeBands(plan)
                 eq.turnOn()
@@ -213,7 +242,7 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
             if (pre.isFailure) {
                 // A device can reject the final gain even after the initial control check.
                 // Apply the same cut-only projection before releasing the old gain.
-                if (write && profile.autoGain && desiredGain < 0f && control && enabled && beforeWrite?.isFailure != true) {
+                if (write && desiredGain < 0f && control && enabled && beforeWrite?.isFailure != true) {
                     plan = mixBandPlan(profile, centers, low, high).copy(limited = true)
                     writeBands(plan)
                 }
@@ -231,9 +260,12 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
             base.copy(phase = status, control = control, enabled = enabled, readback = actual,
                 spatialError = if (profile.spatial) "PostEQ" else null,
                 low = low, high = high, rounded = rounded, limited = plan.limited, error = fallbackReason, preampDb = pre.getOrNull(),
-                preampError = pre.exceptionOrNull()?.javaClass?.simpleName)
+                preampError = pre.exceptionOrNull()?.javaClass?.simpleName,
+                verifiedChannels = if (status == EffectPhase.CONFIRMED)
+                    dynamics?.channelCount ?: 0 else 0)
         } catch (e: RuntimeException) {
-            release()
+            // Keep the owned insert and its attenuation through a transient write/read failure.
+            // It is released on stop, session replacement or confirmed control loss.
             val reason = e.message?.takeIf { it.startsWith("setEnabled(") } ?: e.javaClass.simpleName
             base.copy(phase = EffectPhase.FAILED, error = reason)
         }

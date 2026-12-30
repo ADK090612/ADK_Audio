@@ -20,13 +20,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.adk.audio.R
-import android.os.Build
-import android.app.Activity
-import android.media.projection.MediaProjectionManager
-import androidx.compose.ui.res.stringResource as str
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.adk.audio.platform.StereoCaptureService
-import com.adk.audio.platform.CaptureStatus
 import com.adk.audio.platform.Light
 import com.adk.audio.platform.watchOutput
 import kotlinx.coroutines.CancellationException
@@ -48,7 +41,6 @@ fun rememberLights(vm: AudioViewModel, settings: com.adk.audio.data.Settings, vi
         vm.change { it.copy(visualizerAsked = true, visualize = allowed) }
     }
     // First use only. A denied request or an explicit off choice survives a restart.
-    // The separate stereo capture flow always requires its own user action.
     LaunchedEffect(resumed, settings.visualize) {
         if (!resumed) return@LaunchedEffect
         granted = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
@@ -58,23 +50,15 @@ fun rememberLights(vm: AudioViewModel, settings: com.adk.audio.data.Settings, vi
             request.launch(permission)
         }
     }
-    LaunchedEffect(settings.visualize) {
-        if (!settings.visualize && Build.VERSION.SDK_INT >= 29) StereoCaptureService.stop(context)
-    }
     val active = granted && settings.visualize
     val frame = remember { mutableStateOf(Light()) }
     var failed by remember { mutableStateOf(false) }
-    val status = if (Build.VERSION.SDK_INT >= 29)
-        StereoCaptureService.status.collectAsStateWithLifecycle().value else CaptureStatus.OFF
-    val stereo = status != CaptureStatus.OFF && status != CaptureStatus.FAILED
-    LaunchedEffect(active, resumed, route, stereo) {
+    LaunchedEffect(active, resumed, route) {
         failed = false
         frame.value = Light()
         if (active && resumed) {
             try {
-                if (stereo && Build.VERSION.SDK_INT >= 29)
-                    StereoCaptureService.frames.collect { frame.value = it }
-                else watchOutput { frame.value = it }
+                watchOutput { frame.value = it }
             }
             catch (e: CancellationException) { throw e }
             catch (_: RuntimeException) { failed = true }
@@ -87,7 +71,6 @@ fun rememberLights(vm: AudioViewModel, settings: com.adk.audio.data.Settings, vi
             .onFailure { vm.runtime.errors.tryEmit(R.string.unavailable) }
     }
     return Lights(active,failed,frame) { on ->
-        if (!on && Build.VERSION.SDK_INT >= 29) StereoCaptureService.stop(context)
         when {
             busy -> Unit
             !on || granted -> vm.change { it.copy(visualize = on) }
@@ -133,30 +116,5 @@ fun OutputBackdrop(frame: State<Light>) {
         glow(position(a.bassX), if (landscape) .74f else .76f,Color(0xffff264c),a.red)
         glow(position(a.midX), .50f,Color(0xff00ec87),a.green)
         glow(position(a.highX),.23f,Color(0xff338fff),blue,1.20f)
-    }
-}
-
-
-@Composable
-fun StereoOption(s: Screen) {
-    if (Build.VERSION.SDK_INT < 29 || !s.lights.on) return
-    val ctx = LocalContext.current
-    val status by StereoCaptureService.status.collectAsStateWithLifecycle()
-    val active = status !in listOf(CaptureStatus.OFF,CaptureStatus.FAILED)
-    val grant = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val data = result.data
-        if (result.resultCode == Activity.RESULT_OK && data != null && s.settings.visualize)
-            StereoCaptureService.start(ctx, data)
-    }
-    Toggle(str(R.string.stereo_light),active,enabled = status != CaptureStatus.STARTING) { on ->
-        if (on) {
-            runCatching { grant.launch(ctx.getSystemService(MediaProjectionManager::class.java)!!.createScreenCaptureIntent()) }
-                .onFailure { s.vm.runtime.errors.tryEmit(R.string.visual_unavailable) }
-        } else StereoCaptureService.stop(ctx)
-    }
-    when (status) {
-        CaptureStatus.SILENT -> Caption(str(R.string.no_stereo))
-        CaptureStatus.FAILED -> Caption(str(R.string.visual_unavailable))
-        else -> Unit
     }
 }

@@ -154,9 +154,6 @@
     <string name="distance">距離</string>
     <string name="meters">%1$.2f m</string>
     <string name="stage_strength">空間効果の強さ</string>
-    <string name="stereo_light">ステレオ位置</string>
-    <string name="stop_light">解析を停止</string>
-    <string name="no_stereo">ステレオ信号なし</string>
     <string name="global_eq">出力ミックス EQ · ベータ</string>
     <string name="output_mix">出力ミックス</string>
     <string name="room_size">部屋の寸法</string>
@@ -183,7 +180,7 @@
     <string name="mix_timeout">15 秒以内に確認しないと元の設定に戻ります。</string>
     <string name="mix_limits">システム EQ %1$d バンド · 出力変更で解除</string>
     <string name="mix_reverted">出力ミックス EQ を適用できませんでした。</string>
-    <string name="samsung_eq">Samsung サウンド設定</string>
+    <string name="samsung_eq">デバイスの音質と音響設定</string>
     <string name="playing_id">再生中 · %1$d</string>
     <string name="eq_saved_only">曲をもう一度再生してください。</string>
     <string name="eq_ambiguous">再生元が不明 · 保存のみ</string>

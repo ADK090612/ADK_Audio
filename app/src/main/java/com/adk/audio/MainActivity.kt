@@ -14,7 +14,6 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adk.audio.data.*
 import com.adk.audio.ui.Dashboard
-import com.adk.audio.platform.StereoCaptureService
 import com.adk.audio.ui.theme.ADKAudioTheme
 
 class MainActivity : ComponentActivity() {
@@ -63,7 +62,6 @@ class MainActivity : ComponentActivity() {
     }
     override fun onStart() {
         super.onStart()
-        if (Build.VERSION.SDK_INT >= 29) StereoCaptureService.inForeground = true
         foreground = true
         vm.visible(true)
         if (panel) {
@@ -72,15 +70,7 @@ class MainActivity : ComponentActivity() {
             setResult(RESULT_OK)
         }
     }
-    override fun onPause() {
-        if (Build.VERSION.SDK_INT >= 29) StereoCaptureService.stop(this)
-        super.onPause()
-    }
     override fun onStop() {
-        if (Build.VERSION.SDK_INT >= 29) {
-            StereoCaptureService.inForeground = false
-            StereoCaptureService.stop(this)
-        }
         foreground = false
         vm.visible(false)
         super.onStop()

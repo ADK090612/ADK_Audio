@@ -154,9 +154,6 @@
     <string name="distance">Entfernung</string>
     <string name="meters">%1$.2f m</string>
     <string name="stage_strength">Raumwirkung</string>
-    <string name="stereo_light">Stereoposition</string>
-    <string name="stop_light">Analyse beenden</string>
-    <string name="no_stereo">Kein Stereosignal</string>
     <string name="global_eq">Ausgangsmix-EQ · Beta</string>
     <string name="output_mix">Ausgangsmix</string>
     <string name="room_size">Abmessungen</string>
@@ -183,7 +180,7 @@
     <string name="mix_timeout">Ohne Bestätigung werden nach 15 Sekunden die vorherigen Einstellungen wiederhergestellt.</string>
     <string name="mix_limits">%1$d-Band-EQ · Bei Ausgabewechsel deaktiviert</string>
     <string name="mix_reverted">Ausgangsmix-EQ konnte nicht angewendet werden.</string>
-    <string name="samsung_eq">Samsung-Toneinstellungen</string>
+    <string name="samsung_eq">Geräteeinstellungen für Klangqualität und Effekte</string>
     <string name="playing_id">Wiedergabe · %1$d</string>
     <string name="eq_saved_only">Den Titel erneut abspielen.</string>
     <string name="eq_ambiguous">Quelle unklar · Nur gespeichert</string>

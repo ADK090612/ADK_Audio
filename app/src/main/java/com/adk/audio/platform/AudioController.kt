@@ -98,7 +98,7 @@ class AudioController(private val context: Context) {
         val count = sessions.count
         sessions.playback(rows)
         val changed = previous != sessions.targets || count != sessions.count
-        if (stage != null && chains.anyChannelChange()) applyEffects()
+        if (chains.anyChannelChange()) applyEffects()
         else if (changed) reconcileSessions()
     }
 
@@ -117,6 +117,7 @@ class AudioController(private val context: Context) {
     }
 
     private fun queuePlaybackCheck() {
+        queueTopologyCheck()
         if (!active || !enabled || sessions.local != null || !SessionSource.available(context)) {
             generation++
             handler.removeCallbacks(readPlayback)
@@ -161,9 +162,7 @@ class AudioController(private val context: Context) {
             val failed = last
             if (active && enabled && !trial.mode.selected && failed != null && failed.needsRecovery()) {
                 attempts++
-                // Retry a degraded ten-band instance with the full post-EQ configuration.
-                // An isolated reverb failure does not interrupt a healthy equalizer.
-                if (failed.spatialError == "PostEQ" && failed.verifiedChannels > 0) effects.release()
+                // Retry in place. An isolated post-EQ/reverb failure must not bypass healthy EQ.
                 applyEffects()
             }
         }
@@ -174,7 +173,10 @@ class AudioController(private val context: Context) {
             if (!mix && result.needsRecovery()) {
                 if (attempts < 2 && !queued) {
                     queued = true
-                    handler.postDelayed(recover, if (attempts == 0) 420L else 1150L)
+                    val eqFailed = result.phase == EffectPhase.MISMATCH || result.phase == EffectPhase.FAILED || result.preampError != null
+                    handler.postDelayed(recover, if (eqFailed) {
+                        if (attempts == 0) 24L else 96L
+                    } else if (attempts == 0) 420L else 1150L)
                 }
             } else {
                 handler.removeCallbacks(recover)
@@ -190,13 +192,50 @@ class AudioController(private val context: Context) {
         }
     }
     private val chains = SessionEngines({ Chain() }, Chain::release)
-    // Some players reuse a session between stereo and Atmos. Read only the channel
-    // count on playback events. No timer and no full band readback for stable tracks.
+    // Some players reuse a session between stereo and Atmos. A native layout can
+    // settle after the public playback callback, so check a bounded burst only.
+    private var topologyQueued = false
+    private var topologyStep = 0
+    private val topologyCheck = object : Runnable {
+        override fun run() {
+            if (!active || !enabled) {
+                topologyQueued = false
+                return
+            }
+            val verify = topologyStep == 0 || topologyStep == 3
+            if (verify || chains.anyChannelChange()) applyEffects()
+            topologyStep++
+            if (topologyStep < 4) handler.postDelayed(this, longArrayOf(0L, 24L, 64L, 128L)[topologyStep])
+            else topologyQueued = false
+        }
+    }
+
+    private fun queueTopologyCheck() {
+        if (!active || !enabled) {
+            handler.removeCallbacks(topologyCheck)
+            topologyQueued = false
+            return
+        }
+        if (topologyQueued) {
+            // A second format change needs its own settling window. Do not postpone
+            // the first check in an unprocessed burst of callbacks.
+            if (topologyStep > 0) {
+                topologyStep = 0
+                handler.removeCallbacks(topologyCheck)
+                handler.post(topologyCheck)
+            }
+            return
+        }
+        topologyQueued = true
+        topologyStep = 0
+        handler.postDelayed(topologyCheck, 8L)
+    }
+
     private fun SessionEngines<Chain>.anyChannelChange(): Boolean {
         var changed = false
         forEach { chain ->
             val before = chain.last?.verifiedChannels ?: 0
-            if (before > 0 && chain.effects.channelCountChanged(before)) changed = true
+            if (chain.effects.channelCountChanged(before)) changed = true
         }
         return changed
     }
@@ -341,7 +380,8 @@ class AudioController(private val context: Context) {
             val scopedStage = chain.scopedStage
             val last = chain.last?.takeIf { changes != null && !mix && it.session == target }
             val reuseEq = last != null && changes?.eq == false &&
-                last.phase == EffectPhase.CONFIRMED && last.preampError == null && last.spatialError == null
+                last.phase == EffectPhase.CONFIRMED && last.preampError == null && last.spatialError == null &&
+                !chain.effects.channelCountChanged(last.verifiedChannels)
             val eq = if (reuseEq) checkNotNull(last) else
                 chain.effects.reconcile(true, sessions, support.value, scoped, write, mix, target, scopedStage)
             val room = if (last != null && changes?.room == false && last.spatialVerified == eq.spatialVerified &&
@@ -395,6 +435,8 @@ class AudioController(private val context: Context) {
                 pendingCheck = false
                 followUp = false
                 handler.removeCallbacks(readPlayback)
+                handler.removeCallbacks(topologyCheck)
+                topologyQueued = false
                 handler.removeCallbacks(restorePreview)
                 previewActive = false
                 sessions.clear()

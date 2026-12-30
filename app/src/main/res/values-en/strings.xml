@@ -154,9 +154,6 @@
     <string name="distance">Distance</string>
     <string name="meters">%1$.2f m</string>
     <string name="stage_strength">Spatial strength</string>
-    <string name="stereo_light">Stereo positioning</string>
-    <string name="stop_light">Stop analysis</string>
-    <string name="no_stereo">No stereo signal</string>
     <string name="global_eq">Output mix EQ · Beta</string>
     <string name="output_mix">Output mix</string>
     <string name="room_size">Dimensions</string>
@@ -183,7 +180,7 @@
     <string name="mix_timeout">Previous settings return in 15 seconds unless confirmed.</string>
     <string name="mix_limits">%1$d-band system EQ · Resets on output change</string>
     <string name="mix_reverted">Output mix EQ could not be applied.</string>
-    <string name="samsung_eq">Samsung sound settings</string>
+    <string name="samsung_eq">Device sound quality and effects settings</string>
     <string name="playing_id">Playing · %1$d</string>
     <string name="eq_saved_only">Play the track again.</string>
     <string name="eq_ambiguous">Ambiguous playback · Saved only</string>

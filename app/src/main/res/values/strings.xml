@@ -154,9 +154,6 @@
     <string name="distance">거리</string>
     <string name="meters">%1$.2f m</string>
     <string name="stage_strength">공간감</string>
-    <string name="stereo_light">좌우 위치 분석</string>
-    <string name="stop_light">분석 중지</string>
-    <string name="no_stereo">스테레오 신호 없음</string>
     <string name="global_eq">전체 출력 EQ · 실험</string>
     <string name="output_mix">전체 출력</string>
     <string name="room_size">룸 크기</string>
@@ -183,7 +180,7 @@
     <string name="mix_timeout">15초 안에 확인하지 않으면 이전 설정으로 돌아갑니다.</string>
     <string name="mix_limits">기본 %1$d밴드로 변환 · 출력 변경 시 해제</string>
     <string name="mix_reverted">전체 출력 EQ를 해제했습니다.</string>
-    <string name="samsung_eq">삼성 음질 및 음향 효과</string>
+    <string name="samsung_eq">디바이스 음질 및 음향 설정</string>
     <string name="playing_id">재생 중 · %1$d</string>
     <string name="eq_saved_only">곡을 다시 재생하세요.</string>
     <string name="eq_ambiguous">재생 대상 미확인 · 설정만 저장</string>

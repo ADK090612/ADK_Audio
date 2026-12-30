@@ -154,9 +154,6 @@
     <string name="distance">Distance</string>
     <string name="meters">%1$.2f m</string>
     <string name="stage_strength">Intensité spatiale</string>
-    <string name="stereo_light">Position stéréo</string>
-    <string name="stop_light">Arrêter l’analyse</string>
-    <string name="no_stereo">Aucun signal stéréo</string>
     <string name="global_eq">EQ du mixage de sortie · Bêta</string>
     <string name="output_mix">Mixage de sortie</string>
     <string name="room_size">Dimensions</string>
@@ -183,7 +180,7 @@
     <string name="mix_timeout">Sans confirmation sous 15 secondes, les réglages précédents seront rétablis.</string>
     <string name="mix_limits">EQ à %1$d bandes · Désactivé au changement de sortie</string>
     <string name="mix_reverted">Impossible d’appliquer l’EQ au mixage de sortie.</string>
-    <string name="samsung_eq">Réglages audio Samsung</string>
+    <string name="samsung_eq">Réglages de qualité audio et effets de l’appareil</string>
     <string name="playing_id">En lecture · %1$d</string>
     <string name="eq_saved_only">Relancez le morceau.</string>
     <string name="eq_ambiguous">Source incertaine · Enregistré uniquement</string>

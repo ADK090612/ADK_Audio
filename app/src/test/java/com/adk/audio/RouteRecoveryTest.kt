@@ -54,6 +54,7 @@ class RouteRecoveryTest {
         val success = EqualizerState(phase=EffectPhase.CONFIRMED,verifiedChannels=2)
         assertTrue(success.copy(hall=HallState(HallStatus.FAILED)).needsRecovery())
         assertTrue(success.copy(spatialError="PostEQ").needsRecovery())
+        assertTrue(success.copy(preampError="InputGain").needsRecovery())
         assertFalse(success.copy(verifiedChannels=12,requestedChannels=2).needsRecovery())
         assertFalse(success.copy(hall=HallState(HallStatus.UNSUPPORTED)).needsRecovery())
         assertFalse(success.copy(phase=EffectPhase.NO_CONTROL).needsRecovery())

@@ -40,6 +40,11 @@ class SettingsInfoTest {
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText(text(R.string.settings_general)).assertIsSelected()
         compose.onNodeWithText(text(R.string.auto_switch)).assertExists()
+        if (rt.audio.samsungPanel) compose.onNodeWithText(text(R.string.samsung_eq)).assertExists()
+        val packageInfo = app.packageManager.getPackageInfo(app.packageName,
+            android.content.pm.PackageManager.GET_SERVICES or android.content.pm.PackageManager.GET_PERMISSIONS)
+        assertFalse(packageInfo.services.orEmpty().any { it.name.endsWith(".StereoCaptureService") })
+        assertFalse(packageInfo.requestedPermissions.orEmpty().contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"))
         assertEquals(before, runBlocking { rt.repository.settings.first() })
         assertEquals(profiles, runBlocking { rt.repository.all.first() })
         assertEquals(presets, runBlocking { rt.repository.profiles.savedEq() })

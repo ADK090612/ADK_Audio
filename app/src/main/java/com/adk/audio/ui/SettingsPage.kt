@@ -101,7 +101,6 @@ fun SettingsPage(s: Screen, wide: Boolean) {
         Glass {
             Toggle(str(R.string.output_light), s.lights.on, onChange = s.lights.toggle)
             if (s.lights.failed) Caption(str(R.string.visual_unavailable))
-            StereoOption(s)
         }
         Glass {
             if (audio.samsungPanel) SamsungSoundSettings(s) else {

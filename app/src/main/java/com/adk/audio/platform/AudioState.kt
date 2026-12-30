@@ -171,7 +171,7 @@ fun roundedByHardware(request: Levels, actual: Levels): Boolean =
 // A successful PreEQ does not imply that a requested PostEQ and room were attached.
 internal fun EqualizerState.needsRecovery(): Boolean = when (phase) {
     EffectPhase.FAILED, EffectPhase.MISMATCH -> true
-    EffectPhase.CONFIRMED -> hall.status == HallStatus.FAILED ||
+    EffectPhase.CONFIRMED -> preampError != null || hall.status == HallStatus.FAILED ||
         (spatialError == "PostEQ" && verifiedChannels > 0)
     else -> false
 }
