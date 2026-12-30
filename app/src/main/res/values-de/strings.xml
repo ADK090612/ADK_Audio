@@ -301,4 +301,8 @@
     <string name="output_choose_body">Wähle den Ausgang, über den Android gerade wiedergibt. Dies ändert nur ADK-Einstellungen und leitet die Wiedergabe nicht um.</string>
     <string name="output_choose_hint">Ist der Ausgang unbekannt, wähle ihn über die Häkchen-Schaltfläche am Gerät.</string>
     <string name="opra_description">OPRA teilt EQ-Profile der Community. Für zehn Bänder angepasst.</string>
+    <string name="settings_general">Allgemein</string>
+    <string name="app_info">Info</string>
+    <string name="app_version">Version</string>
+    <string name="app_description">Einstellungen für Geräte-EQ und Raumklang.</string>
 </resources>

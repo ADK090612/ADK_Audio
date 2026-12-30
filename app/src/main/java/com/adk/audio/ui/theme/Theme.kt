@@ -1,10 +1,12 @@
 package com.adk.audio.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 val LocalNight = staticCompositionLocalOf { false }
@@ -28,10 +30,25 @@ private val dark = darkColorScheme(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ADKAudioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val base = if (darkTheme) dark else light
+    val colors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val context = LocalContext.current
+        val system = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        // Keep the glass surfaces and readable neutral text. Only the accent
+        // roles follow the device palette, including their paired text colors.
+        base.copy(primary = system.primary, onPrimary = system.onPrimary,
+            primaryContainer = system.primaryContainer, onPrimaryContainer = system.onPrimaryContainer,
+            inversePrimary = system.inversePrimary,
+            secondary = system.secondary, onSecondary = system.onSecondary,
+            secondaryContainer = system.secondaryContainer, onSecondaryContainer = system.onSecondaryContainer,
+            tertiary = system.tertiary, onTertiary = system.onTertiary,
+            tertiaryContainer = system.tertiaryContainer, onTertiaryContainer = system.onTertiaryContainer,
+            surfaceTint = system.surfaceTint)
+    } else base
     // Custom controls already animate position or scale. Prevent a second flash
     // on Material icons, dialogs, menu rows and text buttons in either theme.
     CompositionLocalProvider(LocalNight provides darkTheme, LocalRippleConfiguration provides null) {
-        MaterialTheme(colorScheme = if (darkTheme) dark else light, typography = Typography,
+        MaterialTheme(colorScheme = colors, typography = Typography,
             shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
                 large = RoundedCornerShape(24.dp), extraLarge = RoundedCornerShape(28.dp)), content = content)
     }

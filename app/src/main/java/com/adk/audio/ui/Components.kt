@@ -168,7 +168,7 @@ fun Toggle(label: String, checked: Boolean, enabled: Boolean = true, large: Bool
         val track = lerp(colors.onSurface.copy(.30f), colors.primary, progress)
         Box(Modifier.size(46.dp, 28.dp).background(track, CircleShape), contentAlignment = Alignment.CenterStart) {
             Box(Modifier.offset { IntOffset((3.dp + 18.dp * progress).roundToPx(), 0) }.size(22.dp).shadow(1.dp,CircleShape)
-                .background(if (progress >= .5f && LocalNight.current) colors.onPrimary else Color.White, CircleShape))
+                .background(if (progress >= .5f) colors.onPrimary else Color.White, CircleShape))
         }
     }
 }
@@ -211,7 +211,7 @@ internal fun labelHeight(labels: List<String>, width: Dp, style: TextStyle): Dp 
 }
 
 @Composable
-fun Choices(labels: List<String>, selected: Int, click: (Int) -> Unit) {
+fun Choices(labels: List<String>, selected: Int, role: Role = Role.RadioButton, click: (Int) -> Unit) {
     val dark = LocalNight.current
     val shape = RoundedCornerShape(22.dp)
     BoxWithConstraints(Modifier.fillMaxWidth().clip(shape)
@@ -227,9 +227,9 @@ fun Choices(labels: List<String>, selected: Int, click: (Int) -> Unit) {
             Row(Modifier.fillMaxWidth().then(gesture).selectableGroup()) {
                 labels.forEachIndexed { index, label ->
                     Box(Modifier.weight(1f).height(height).clip(shape)
-                        .selectable(index == selected, interactionSource = null, indication = null, role = Role.RadioButton) { click(index) }, Alignment.Center) {
+                        .selectable(index == selected, interactionSource = null, indication = null, role = role) { click(index) }, Alignment.Center) {
                         Text(label, Modifier.padding(horizontal = 3.dp), style = style, textAlign = TextAlign.Center,
-                            color = if (index == selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                            color = if (index == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -301,4 +301,8 @@
     <string name="output_choose_body">Select the output currently playing in Android. This only changes ADK settings and does not reroute playback.</string>
     <string name="output_choose_hint">If the output is unknown, use the check button beside the device to select it.</string>
     <string name="opra_description">OPRA shares community EQ profiles. Adapted for ten bands.</string>
+    <string name="settings_general">General</string>
+    <string name="app_info">About</string>
+    <string name="app_version">Version</string>
+    <string name="app_description">Manage EQ and spatial audio settings for your devices.</string>
 </resources>

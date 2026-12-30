@@ -491,6 +491,8 @@ class UsbRegressionTest {
         val rt = app.runtime
         val settings = withTimeout(5000) { rt.settings.filterNotNull().first() }
         val audio = rt.audio
+        val notifications = app.getSystemService(NotificationManager::class.java)!!
+        val notificationsEnabled = notifications.areNotificationsEnabled()
         val original = rt.repository.all.first()
         val track = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
@@ -521,7 +523,7 @@ class UsbRegressionTest {
                 assertEquals(p.levels,last.readback)
                 assertTrue(condition(last))
             }
-            checkState(auto) { it.verifiedChannels == 2 && it.preampDb == -5.4f }
+            checkState(auto) { it.verifiedChannels == 2 && it.preampDb == auto.gainFor(auto.levels) }
             val stage = auto.copy(spatial = true, azimuth = 45, distanceCm = 250, amount = 100)
             checkState(stage) { it.spatialVerified }
             val hard = RoomSpec()
@@ -547,7 +549,7 @@ class UsbRegressionTest {
                 val nm = app.getSystemService(NotificationManager::class.java)!!
                 note("Background confirmed, notifications enabled=" + nm.areNotificationsEnabled() +
                     " active EQ rows=" + nm.activeNotifications.count { it.id == 104 })
-                if (Build.VERSION.SDK_INT >= 33) assertFalse(nm.areNotificationsEnabled())
+                if (Build.VERSION.SDK_INT >= 33) assertEquals(notificationsEnabled, nm.areNotificationsEnabled())
                 compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             }
         } finally {

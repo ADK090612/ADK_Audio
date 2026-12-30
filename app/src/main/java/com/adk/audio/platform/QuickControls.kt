@@ -114,7 +114,9 @@ class AudioWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_open, PendingIntent.getActivity(context, 0,
                 Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), flags))
             views.setTextViewText(R.id.widget_toggle, ctx.getString(if (prefs.enabled) R.string.on else R.string.off))
-            views.setTextColor(R.id.widget_toggle, if (prefs.enabled) 0xff83ffd6.toInt() else 0xffedf1f7.toInt())
+            val accent = if (Build.VERSION.SDK_INT >= 31) ctx.getColor(android.R.color.system_accent1_200)
+                else 0xff83ffd6.toInt()
+            views.setTextColor(R.id.widget_toggle, if (prefs.enabled) accent else 0xffedf1f7.toInt())
             views.setTextViewText(R.id.widget_next, profile.name.ifBlank { ctx.getString(R.string.base) })
             views.setContentDescription(R.id.widget_next, ctx.getString(R.string.next_profile))
             button(R.id.widget_toggle, Action.MASTER)

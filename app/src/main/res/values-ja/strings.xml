@@ -301,4 +301,8 @@
     <string name="output_choose_body">Androidで再生中の出力を選んでください。ADKの設定のみを変更し、再生経路は変更しません。</string>
     <string name="output_choose_hint">出力を確認できない場合は、機器のチェックボタンで選択してください。</string>
     <string name="opra_description">OPRAはコミュニティのEQプロファイルを共有します。10バンド用に調整しました。</string>
+    <string name="settings_general">一般</string>
+    <string name="app_info">情報</string>
+    <string name="app_version">バージョン</string>
+    <string name="app_description">機器ごとのEQと空間オーディオ設定を管理します。</string>
 </resources>

@@ -5,16 +5,20 @@ import android.media.audiofx.AudioEffect
 import android.provider.Settings
 import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adk.audio.R
+import com.adk.audio.BuildConfig
 import com.adk.audio.ServiceState
 import com.adk.audio.platform.MixMode
 import com.adk.audio.platform.EqualizerService
@@ -46,12 +50,20 @@ fun SettingsPage(s: Screen, wide: Boolean) {
     val vm = s.vm
     val service by vm.runtime.service.collectAsStateWithLifecycle()
     val support by vm.runtime.audio.support.collectAsStateWithLifecycle()
-    val link = LocalUriHandler.current
     val audio = vm.runtime.audio
     val mix by audio.mixMode.collectAsStateWithLifecycle()
     if (mix == MixMode.TESTING) {
         AdkDialog(str(R.string.mix_check), { audio.requestMix(false) }, str(R.string.mix_keep),
             accept = audio::confirmMix) { Caption(str(R.string.mix_timeout)) }
+    }
+    var section by rememberSaveable { mutableIntStateOf(0) }
+    Choices(listOf(str(R.string.settings_general), str(R.string.app_info)), section, role = Role.Tab) {
+        section = it
+    }
+    BackHandler(section == 1) { section = 0 }
+    if (section == 1) {
+        AppInfo(wide)
+        return
     }
     TwoColumns(wide, {
         Glass {
@@ -177,17 +189,32 @@ fun SettingsPage(s: Screen, wide: Boolean) {
             Pill(str(R.string.refresh), click = vm.runtime.audio::refresh)
         }
         Glass {
+            ConfirmButton(str(R.string.settings_reset), str(R.string.reset_body), danger = true, action = vm::reset)
+        }
+    })
+}
+
+@Composable
+private fun AppInfo(wide: Boolean) {
+    val link = LocalUriHandler.current
+    TwoColumns(wide, {
+        Glass {
+            Title(str(R.string.app_name))
+            PairLine(str(R.string.app_version), BuildConfig.VERSION_NAME)
+            Caption(str(R.string.app_description))
+        }
+        Glass {
             Title(str(R.string.licenses))
             Caption(str(R.string.license_body))
             Pill(str(R.string.license_link)) {
                 runCatching { link.openUri("https://www.apache.org/licenses/LICENSE-2.0") }
             }
-            HorizontalDivider()
+        }
+    }, {
+        Glass {
             Title(str(R.string.earphone_sources))
             OpraCredit()
             Pill("CC BY-SA 4.0") { runCatching { link.openUri("https://creativecommons.org/licenses/by-sa/4.0/") } }
-            HorizontalDivider()
-            ConfirmButton(str(R.string.settings_reset), str(R.string.reset_body), danger = true, action = vm::reset)
         }
     })
 }

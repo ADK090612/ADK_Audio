@@ -301,4 +301,8 @@
     <string name="output_choose_body">Choisissez la sortie utilisée par Android. Cela modifie uniquement les réglages ADK et ne redirige pas la lecture.</string>
     <string name="output_choose_hint">Si la sortie est inconnue, sélectionnez-la avec le bouton de validation de l’appareil.</string>
     <string name="opra_description">OPRA partage les profils EQ de la communauté. Adaptés à dix bandes.</string>
+    <string name="settings_general">Général</string>
+    <string name="app_info">Informations</string>
+    <string name="app_version">Version</string>
+    <string name="app_description">Réglages EQ et audio spatial pour vos appareils.</string>
 </resources>
