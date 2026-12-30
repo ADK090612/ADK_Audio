@@ -13,3 +13,27 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local agent instructions, IDE state and private development records.
+**/AGENTS.md
+**/CLAUDE.md
+**/GEMINI.md
+/.idea/
+/.kotlin/
+/.local/
+/private/
+.env
+.env.*
+*.apk
+*.apkm
+*.aab
+*.jks
+*.keystore
+*.log
+*.hprof
+
+# Publish only source attribution and reviewed validation notes from docs.
+/docs/*
+!/docs/EARPHONE_EQ.ko.md
+!/docs/EARPHONE_SOURCES.csv
+!/docs/OFFLINE_FIX_VALIDATION.ko.md
