@@ -54,6 +54,7 @@ fun Output.typeName() = when (type) {
 fun Routes.label(): String = when (evidence) {
     Evidence.EXPECTED -> str(R.string.expected)
     Evidence.PLAYER -> str(R.string.observed)
+    Evidence.SELECTED -> str(R.string.output_selected)
     Evidence.UNKNOWN -> str(R.string.route)
 }
 

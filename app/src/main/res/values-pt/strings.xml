@@ -296,4 +296,8 @@
     <string name="background_confirm">Desativar processamento em segundo plano?</string>
     <string name="background_effects">Ao sair do ADK Audio, o EQ, os efeitos de sala e o áudio espacial serão interrompidos. Os ajustes serão mantidos.</string>
     <string name="background_disable">Desativar</string>
+    <string name="output_selected">Saída escolhida pelo usuário</string>
+    <string name="output_choose">Usar esta saída</string>
+    <string name="output_choose_body">Escolha a saída em reprodução no Android. Isso altera apenas os ajustes do ADK e não redireciona a reprodução.</string>
+    <string name="output_choose_hint">Se a saída for desconhecida, selecione-a pelo botão de confirmação do dispositivo.</string>
 </resources>

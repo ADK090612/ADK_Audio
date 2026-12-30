@@ -111,6 +111,30 @@ class AudioRoutes(
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
     private var track: AudioTrack? = null
     private var observing = false
+    private val legacy = LegacyRoutes()
+    private var legacyRoute: LegacyRoute? = null
+    private fun readLegacyRoute() {
+        if (Build.VERSION.SDK_INT >= 33) return
+        main.post {
+            val hint = runCatching {
+                router?.getSelectedRoute(MediaRouter.ROUTE_TYPE_LIVE_AUDIO)?.let { route ->
+                    val kind = when {
+                        route.playbackType == MediaRouter.RouteInfo.PLAYBACK_TYPE_REMOTE -> LegacyRouteKind.REMOTE
+                        route.deviceType == MediaRouter.RouteInfo.DEVICE_TYPE_BLUETOOTH -> LegacyRouteKind.BLUETOOTH
+                        route === router?.defaultRoute -> LegacyRouteKind.LOCAL
+                        else -> return@let null
+                    }
+                    LegacyRoute(kind, route.name.toString())
+                }
+            }.getOrNull()
+            handler.post {
+                if (observing && legacyRoute != hint) {
+                    legacyRoute = hint
+                    transition()
+                }
+            }
+        }
+    }
     // A device can remain connected while the media panel changes its selected output.
     // No active discovery, forced routing or recurring poll. Audio policy may settle after
     // the first callback, so read once immediately and twice more during a short transition.
@@ -118,6 +142,7 @@ class AudioRoutes(
     private val routerEvent = Runnable { transition() }
     private val routerCallback = object : MediaRouter.SimpleCallback() {
         private fun signal() {
+            readLegacyRoute()
             handler.removeCallbacks(routerEvent)
             handler.post(routerEvent)
         }
@@ -152,10 +177,13 @@ class AudioRoutes(
         runCatching { manager.registerAudioDeviceCallback(devices, handler) }
         runCatching { manager.registerAudioPlaybackCallback(playback, handler) }
         main.post { runCatching { router?.addCallback(MediaRouter.ROUTE_TYPE_LIVE_AUDIO, routerCallback, 0) } }
+        readLegacyRoute()
         transition()
     }
     fun stop() {
         observing = false
+        legacy.clear()
+        legacyRoute = null
         handler.removeCallbacks(settle)
         handler.removeCallbacks(routerEvent)
         main.post { runCatching { router?.removeCallback(routerCallback) } }
@@ -170,6 +198,11 @@ class AudioRoutes(
             runCatching { value?.addOnRoutingChangedListener(routeListener, handler) }
         }
         refresh()
+    }
+    fun choose(output: Output?) {
+        if (!observing || Build.VERSION.SDK_INT >= 33 || track != null) return
+        refresh() // Validate against a fresh connection snapshot before accepting a UI choice.
+        changed(legacy.choose(output))
     }
     fun refresh() {
         if (!observing) return
@@ -195,9 +228,10 @@ class AudioRoutes(
             when {
                 actual.isNotEmpty() -> mediaRoutes(connected, actual, Evidence.PLAYER)
                 predicted.isNotEmpty() -> mediaRoutes(connected, predicted, Evidence.EXPECTED)
+                Build.VERSION.SDK_INT < 33 -> legacy.update(connected, legacyRoute)
                 else -> Routes(connected)
             }
         }
-        changed(result.getOrElse { Routes(failed = true) })
+        changed(result.getOrElse { legacy.clear(); Routes(failed = true) })
     }
 }

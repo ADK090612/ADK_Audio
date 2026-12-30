@@ -7,7 +7,8 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 
 import com.adk.audio.*
-import com.adk.audio.data.Language
+import com.adk.audio.data.Settings
+import java.util.Locale
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -15,14 +16,12 @@ class EqualizerService : Service() {
     private val runtime get() = (application as AudioApp).runtime
     private var observer: Job? = null
     private var started = false
+    private var noticeLocale: String? = null
 
     override fun onCreate() {
         super.onCreate()
         try {
-            val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-            val first = notification(runtime.settings.value?.language ?: Language.SYSTEM)
-            if (Build.VERSION.SDK_INT >= 34) startForeground(104, first, type)
-            else startForeground(104, first)
+            showNotice(serviceNotice(runtime.settings.value ?: Settings(), runtime.systemLanguages.value).localeTag)
             started = true
             runtime.service.value = ServiceState.RUNNING
         } catch (_: RuntimeException) {
@@ -38,16 +37,28 @@ class EqualizerService : Service() {
             return START_NOT_STICKY
         }
         if (observer == null) observer = runtime.scope.launch {
-            // No per-session status posts. Keep just the foreground-service contract.
-            runtime.settings.filterNotNull().map { it.keepRunning }.distinctUntilChanged().collect { keep ->
-                if (!keep) stopSelf()
+            combine(runtime.settings.filterNotNull(), runtime.systemLanguages, ::serviceNotice)
+                .distinctUntilChanged().collect { notice ->
+                if (!notice.keepRunning) stopSelf()
+                else if (notice.localeTag != noticeLocale) {
+                    runCatching { showNotice(notice.localeTag) }
+                        .onFailure { runtime.errors.tryEmit(R.string.unavailable) }
+                }
             }
         }
         return START_STICKY
     }
 
-    private fun notification(language: Language): Notification {
-        val ctx = localized(language)
+    private fun showNotice(localeTag: String) {
+        val notice = notification(Locale.forLanguageTag(localeTag))
+        if (Build.VERSION.SDK_INT >= 34)
+            startForeground(104, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        else startForeground(104, notice)
+        noticeLocale = localeTag
+    }
+
+    private fun notification(locale: Locale): Notification {
+        val ctx = localized(locale)
         ensureChannel(ctx)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)

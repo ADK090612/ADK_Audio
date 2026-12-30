@@ -4,13 +4,15 @@ import com.adk.audio.data.Levels
 import com.adk.audio.data.Profile
 
 data class Output(val id: Int, val type: Int, val name: String, val key: String?)
-enum class Evidence { UNKNOWN, EXPECTED, PLAYER }
+enum class Evidence { UNKNOWN, EXPECTED, PLAYER, SELECTED }
 data class Routes(
     val connected: List<Output> = emptyList(),
     val routed: List<Output> = emptyList(),
     val evidence: Evidence = Evidence.UNKNOWN,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    val selectableOutputIds: Set<Int> = emptySet()
 ) {
+    val canSelectOutput get() = selectableOutputIds.isNotEmpty()
     val single get() = routed.singleOrNull()
     fun unique(device: Output): String? = device.key?.takeIf { key ->
         connected.singleOrNull { it.key == key }?.let { it.type == device.type && it.id == device.id } == true

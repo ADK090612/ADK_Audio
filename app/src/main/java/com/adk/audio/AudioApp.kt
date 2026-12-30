@@ -18,8 +18,10 @@ import kotlinx.coroutines.flow.*
 fun Configuration.preferredLocale(language: Language): Locale =
     language.resolve(List(locales.size()) { locales[it] })
 
-fun Context.localized(language: Language): Context = createConfigurationContext(
-    Configuration(resources.configuration).apply { setLocale(preferredLocale(language)) }
+fun Context.localized(language: Language): Context = localized(resources.configuration.preferredLocale(language))
+
+fun Context.localized(locale: Locale): Context = createConfigurationContext(
+    Configuration(resources.configuration).apply { setLocale(locale) }
 )
 
 enum class ServiceState { STOPPED, STARTING, RUNNING, BLOCKED }

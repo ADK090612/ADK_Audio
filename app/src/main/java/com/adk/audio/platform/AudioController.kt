@@ -473,4 +473,8 @@ class AudioController(private val context: Context) {
             }
         }
     }
+
+    fun chooseOutput(output: Output?) {
+        handler.post { if (active) devices.choose(output) }
+    }
 }

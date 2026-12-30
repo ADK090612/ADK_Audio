@@ -296,4 +296,8 @@
     <string name="background_confirm">Désactiver le traitement en arrière-plan ?</string>
     <string name="background_effects">Quand vous quittez ADK Audio, l’égaliseur, les effets de salle et le son spatial s’arrêtent. Vos réglages sont conservés.</string>
     <string name="background_disable">Désactiver</string>
+    <string name="output_selected">Sortie choisie manuellement</string>
+    <string name="output_choose">Utiliser cette sortie</string>
+    <string name="output_choose_body">Choisissez la sortie utilisée par Android. Cela modifie uniquement les réglages ADK et ne redirige pas la lecture.</string>
+    <string name="output_choose_hint">Si la sortie est inconnue, sélectionnez-la avec le bouton de validation de l’appareil.</string>
 </resources>

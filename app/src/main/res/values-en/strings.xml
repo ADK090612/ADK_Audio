@@ -296,4 +296,8 @@
     <string name="background_confirm">Turn off background processing?</string>
     <string name="background_effects">EQ, room effects and spatial audio will stop when you leave ADK Audio. Your settings will be kept.</string>
     <string name="background_disable">Turn off</string>
+    <string name="output_selected">User-selected output</string>
+    <string name="output_choose">Use this output</string>
+    <string name="output_choose_body">Select the output currently playing in Android. This only changes ADK settings and does not reroute playback.</string>
+    <string name="output_choose_hint">If the output is unknown, use the check button beside the device to select it.</string>
 </resources>

@@ -28,6 +28,7 @@ fun NameDialog(title: String, existing: String, close: () -> Unit, save: (String
 @Composable
 private fun DeviceRow(s: Screen, output: Output) {
     var add by remember { mutableStateOf(false) }
+    var choose by remember { mutableStateOf(false) }
     val name = output.name.ifBlank { output.typeName() }
     val evidence = if (s.routes.routed.any { it.id == output.id }) s.routes.label() else str(R.string.connected_only)
     val key = s.routes.unique(output)
@@ -38,6 +39,7 @@ private fun DeviceRow(s: Screen, output: Output) {
         key.startsWith("name:") -> R.string.use_name
         else -> R.string.bind
     }
+    val manualOutput = output.id in s.routes.selectableOutputIds
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.titleSmall)
@@ -47,12 +49,22 @@ private fun DeviceRow(s: Screen, output: Output) {
                     linked.label()), highlight = s.settings.automatic && linked.id == s.profile.id)
             }
         }
+        if (manualOutput) IconAction(Glyph.CHECK, str(R.string.output_choose), s.routes.single == output) {
+            choose = true
+        }
         IconAction(Glyph.PLUS, str(if (key == null) R.string.new_profile else binding)) { add = true }
     }
     if (add) NameDialog(str(if (key == null) R.string.new_profile else binding), name.take(48), { add = false }) {
         s.vm.create(it, s.profile, output.copy(key = key))
     }
     if (key == null) Text(str(R.string.manual_only), style = MaterialTheme.typography.bodySmall)
+    if (choose) AdkDialog(str(R.string.output_choose), { choose = false }, str(R.string.use), accept = {
+        s.vm.runtime.audio.chooseOutput(output)
+        choose = false
+    }) {
+        Text(name)
+        Caption(str(R.string.output_choose_body))
+    }
 }
 
 @Composable
@@ -214,6 +226,11 @@ fun DevicesPage(s: Screen, wide: Boolean) {
         Glass {
             Title(str(R.string.connected), Glyph.DEVICES)
             if (s.routes.connected.isEmpty()) Caption(str(R.string.no_route))
+            if (s.routes.canSelectOutput) {
+                Caption(str(R.string.output_choose_hint))
+                if (s.routes.evidence == com.adk.audio.platform.Evidence.SELECTED)
+                    TextButton(onClick = { s.vm.runtime.audio.chooseOutput(null) }) { Text(str(R.string.resume_auto)) }
+            }
             s.routes.rows.forEach { device ->
                 key(device.id) { DeviceRow(s, device) }
                 HorizontalDivider()

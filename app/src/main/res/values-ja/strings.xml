@@ -296,4 +296,8 @@
     <string name="background_confirm">バックグラウンド処理をオフにしますか？</string>
     <string name="background_effects">ADK Audioを離れると、EQ、ルーム効果、空間オーディオが停止します。保存した設定は残ります。</string>
     <string name="background_disable">オフにする</string>
+    <string name="output_selected">ユーザーが選択した出力</string>
+    <string name="output_choose">この出力を使用</string>
+    <string name="output_choose_body">Androidで再生中の出力を選んでください。ADKの設定のみを変更し、再生経路は変更しません。</string>
+    <string name="output_choose_hint">出力を確認できない場合は、機器のチェックボタンで選択してください。</string>
 </resources>

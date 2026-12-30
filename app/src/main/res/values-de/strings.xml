@@ -296,4 +296,8 @@
     <string name="background_confirm">Hintergrundbetrieb ausschalten?</string>
     <string name="background_effects">Wenn du ADK Audio verlässt, werden EQ, Raumeffekte und 3D-Audio gestoppt. Deine Einstellungen bleiben erhalten.</string>
     <string name="background_disable">Ausschalten</string>
+    <string name="output_selected">Selbst gewählter Ausgang</string>
+    <string name="output_choose">Diesen Ausgang verwenden</string>
+    <string name="output_choose_body">Wähle den Ausgang, über den Android gerade wiedergibt. Dies ändert nur ADK-Einstellungen und leitet die Wiedergabe nicht um.</string>
+    <string name="output_choose_hint">Ist der Ausgang unbekannt, wähle ihn über die Häkchen-Schaltfläche am Gerät.</string>
 </resources>
