@@ -185,7 +185,7 @@
     <string name="mix_reverted">Não foi possível aplicar o EQ à mixagem de saída.</string>
     <string name="samsung_eq">Configurações de som Samsung</string>
     <string name="playing_id">Reproduzindo · %1$d</string>
-    <string name="eq_saved_only">Aguardando sessão. Abra o EQ no player ou reinicie a faixa.</string>
+    <string name="eq_saved_only">Reproduza a faixa novamente.</string>
     <string name="eq_ambiguous">Origem incerta · Apenas salvo</string>
     <string name="eq_partial">Algumas sessões indisponíveis</string>
     <string name="eq_device_bands">EQ do dispositivo · %1$d bandas</string>
@@ -271,7 +271,6 @@
     <string name="speakers_tab">Alto-falantes</string>
     <string name="single_source">Fonte única</string>
     <string name="speaker_pad">Atenuação comum</string>
-    <string name="seat_hint">A frente fica no topo. Arraste o ouvinte.</string>
     <string name="speaker_mapped">Configuração %1$s adaptada para %2$d canais</string>
     <string name="undo">Desfazer</string>
     <string name="redo">Refazer</string>
@@ -300,9 +299,7 @@
     <string name="output_choose">Usar esta saída</string>
     <string name="output_choose_body">Escolha a saída em reprodução no Android. Isso altera apenas os ajustes do ADK e não redireciona a reprodução.</string>
     <string name="output_choose_hint">Se a saída for desconhecida, selecione-a pelo botão de confirmação do dispositivo.</string>
-    <string name="opra_description">OPRA compartilha perfis de EQ da comunidade. Adaptados para dez bandas.</string>
     <string name="settings_general">Geral</string>
     <string name="app_info">Sobre</string>
     <string name="app_version">Versão</string>
-    <string name="app_description">Gerencie EQ e áudio espacial dos seus dispositivos.</string>
 </resources>

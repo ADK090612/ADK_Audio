@@ -102,9 +102,9 @@ internal fun OpraCredit() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Image(painterResource(R.drawable.opra_logo), "OPRA",
             Modifier.background(Color.White).padding(4.dp).width(62.dp).height(25.dp))
-        TextButton(onClick = { runCatching { link.openUri("https://github.com/opra-project/OPRA") } }) {
+        TextButton(shape = MaterialTheme.shapes.medium,
+            onClick = { runCatching { link.openUri("https://github.com/opra-project/OPRA") } }) {
             Text("OPRA · CC BY-SA 4.0")
         }
     }
-    Caption(str(R.string.opra_description))
 }

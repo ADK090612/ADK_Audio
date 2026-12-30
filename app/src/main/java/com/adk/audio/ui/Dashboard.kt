@@ -7,7 +7,6 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.*
@@ -187,6 +186,7 @@ private fun Header(page: Page, screen: Screen) {
 fun EqActions(screen: Screen) {
     val label = str(R.string.visualization)
     IconToggleButton(checked = screen.lights.on, onCheckedChange = screen.lights.toggle,
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.semantics { contentDescription = label }) {
         Mark(Glyph.WAVE, tint = when {
             screen.lights.failed -> MaterialTheme.colorScheme.error

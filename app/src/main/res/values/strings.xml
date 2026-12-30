@@ -185,7 +185,7 @@
     <string name="mix_reverted">전체 출력 EQ를 해제했습니다.</string>
     <string name="samsung_eq">삼성 음질 및 음향 효과</string>
     <string name="playing_id">재생 중 · %1$d</string>
-    <string name="eq_saved_only">오디오 세션 대기 중 · 재생 앱에서 EQ를 열거나 곡을 다시 재생하세요.</string>
+    <string name="eq_saved_only">곡을 다시 재생하세요.</string>
     <string name="eq_ambiguous">재생 대상 미확인 · 설정만 저장</string>
     <string name="eq_partial">일부 세션 미적용</string>
     <string name="eq_device_bands">기기 EQ %1$d밴드로 변환</string>
@@ -271,7 +271,6 @@
     <string name="speakers_tab">스피커</string>
     <string name="single_source">단일 음상</string>
     <string name="speaker_pad">공통 감쇠</string>
-    <string name="seat_hint">위쪽이 방의 앞입니다. 사람을 나타내는 점을 끌어 청취 위치를 옮기세요.</string>
     <string name="speaker_mapped">%1$s 배치 · %2$d채널 엔진에 맞춰 적용</string>
     <string name="undo">실행 취소</string>
     <string name="redo">다시 실행</string>
@@ -300,9 +299,7 @@
     <string name="output_choose">이 출력 사용</string>
     <string name="output_choose_body">Android에서 실제로 재생 중인 출력을 선택하세요. ADK 설정에만 반영되며 재생 경로는 바꾸지 않습니다.</string>
     <string name="output_choose_hint">출력을 확인할 수 없으면 기기의 체크 버튼을 눌러 선택하세요.</string>
-    <string name="opra_description">OPRA: 커뮤니티가 공유하는 기기별 EQ. 10밴드에 맞게 조정했습니다.</string>
     <string name="settings_general">일반</string>
     <string name="app_info">정보</string>
     <string name="app_version">버전</string>
-    <string name="app_description">기기별 EQ와 공간 음향 설정을 관리합니다.</string>
 </resources>

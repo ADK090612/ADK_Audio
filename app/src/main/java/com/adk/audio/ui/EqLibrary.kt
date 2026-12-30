@@ -47,7 +47,8 @@ internal fun EqLibrary(s: Screen, tuning: EarphoneTuning?) {
             listOf(false, true).forEach { redo ->
                 val label = str(if (redo) R.string.redo else R.string.undo)
                 val enabled = ready && (if (redo) editor?.future else editor?.past).orEmpty().isNotEmpty()
-                IconButton(enabled = enabled, modifier = Modifier.semantics { contentDescription = label },
+                IconButton(enabled = enabled, shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.semantics { contentDescription = label },
                     onClick = { s.vm.step(scope, redo) }) {
                     Mark(if (redo) Glyph.REDO else Glyph.UNDO)
                 }
@@ -77,7 +78,7 @@ internal fun EqLibrary(s: Screen, tuning: EarphoneTuning?) {
                     Pill(str(R.string.harman_auto), Modifier.weight(1f), Glyph.EQ, accent = tuning != null) {
                         page = LibraryPage.HARMAN
                     }
-                    if (tuning != null && output != null) TextButton(onClick = {
+                    if (tuning != null && output != null) TextButton(shape = MaterialTheme.shapes.medium, onClick = {
                         s.vm.tune(output, null)
                         close()
                     }) { Text(str(R.string.manual_gain)) }

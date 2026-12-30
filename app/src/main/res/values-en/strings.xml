@@ -185,7 +185,7 @@
     <string name="mix_reverted">Output mix EQ could not be applied.</string>
     <string name="samsung_eq">Samsung sound settings</string>
     <string name="playing_id">Playing · %1$d</string>
-    <string name="eq_saved_only">Waiting for a session. Open EQ from the player or restart the track.</string>
+    <string name="eq_saved_only">Play the track again.</string>
     <string name="eq_ambiguous">Ambiguous playback · Saved only</string>
     <string name="eq_partial">Some sessions unavailable</string>
     <string name="eq_device_bands">Device EQ · %1$d-band</string>
@@ -271,7 +271,6 @@
     <string name="speakers_tab">Speakers</string>
     <string name="single_source">Single source</string>
     <string name="speaker_pad">Shared attenuation</string>
-    <string name="seat_hint">The top is the front of the room. Drag the listener to move your seat.</string>
     <string name="speaker_mapped">%1$s layout mapped to %2$d ch</string>
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
@@ -300,9 +299,7 @@
     <string name="output_choose">Use this output</string>
     <string name="output_choose_body">Select the output currently playing in Android. This only changes ADK settings and does not reroute playback.</string>
     <string name="output_choose_hint">If the output is unknown, use the check button beside the device to select it.</string>
-    <string name="opra_description">OPRA shares community EQ profiles. Adapted for ten bands.</string>
     <string name="settings_general">General</string>
     <string name="app_info">About</string>
     <string name="app_version">Version</string>
-    <string name="app_description">Manage EQ and spatial audio settings for your devices.</string>
 </resources>

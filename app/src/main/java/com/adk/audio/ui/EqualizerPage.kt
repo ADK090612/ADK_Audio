@@ -3,7 +3,6 @@ package com.adk.audio.ui
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -111,7 +110,7 @@ internal fun Fader(label: String, description: String, db: Float, low: Float, hi
             drawLine(if (accent.luminance() > .18f) Color.Black else Color.White,
                 Offset(x-w*.18f,y),Offset(x+w*.18f,y),2.5.dp.toPx(),StrokeCap.Round)
         }
-        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape)
+        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MaterialTheme.shapes.medium)
             .clickable(interactionSource = null, indication = null, enabled = active) { input = db.toString() }, verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -140,7 +139,7 @@ private fun DeviceName(s: Screen) {
     val tint = if (LocalNight.current) Color.Transparent else Color.Black.copy(.67f)
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(interactionSource = null, indication = null,
         role = Role.Button, onClickLabel = open) { s.navigate(Page.DEVICES) }, contentAlignment = Alignment.CenterStart) {
-        Text(label, modifier = Modifier.clip(CircleShape).background(tint)
+        Text(label, modifier = Modifier.clip(MaterialTheme.shapes.medium).background(tint)
             .padding(horizontal = if (LocalNight.current) 0.dp else 14.dp, vertical = 5.dp),
             color = Color.White, style = MaterialTheme.typography.titleLarge, fontFamily = font,
             fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -162,7 +161,7 @@ private fun EqStatus(s: Screen) {
     if (issue != null) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Caption(issue, Modifier.weight(1f))
-            TextButton(onClick = s.vm.runtime.audio::refresh) { Text(str(R.string.refresh)) }
+            TextButton(onClick = s.vm.runtime.audio::refresh, shape = MaterialTheme.shapes.medium) { Text(str(R.string.refresh)) }
         }
     } else if (eq.verifiedChannels == 0 && eq.readback.byFrequency.isNotEmpty()) {
         Caption(str(R.string.eq_device_bands, eq.readback.byFrequency.size))

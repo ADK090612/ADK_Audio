@@ -185,7 +185,7 @@
     <string name="mix_reverted">Ausgangsmix-EQ konnte nicht angewendet werden.</string>
     <string name="samsung_eq">Samsung-Toneinstellungen</string>
     <string name="playing_id">Wiedergabe · %1$d</string>
-    <string name="eq_saved_only">Warte auf Sitzung. EQ im Player öffnen oder Titel neu starten.</string>
+    <string name="eq_saved_only">Den Titel erneut abspielen.</string>
     <string name="eq_ambiguous">Quelle unklar · Nur gespeichert</string>
     <string name="eq_partial">Einige Sitzungen nicht verfügbar</string>
     <string name="eq_device_bands">Geräte-EQ · %1$d Bänder</string>
@@ -271,7 +271,6 @@
     <string name="speakers_tab">Lautsprecher</string>
     <string name="single_source">Einzelquelle</string>
     <string name="speaker_pad">Gemeinsame Absenkung</string>
-    <string name="seat_hint">Vorne ist oben. Hörposition zum Verschieben ziehen.</string>
     <string name="speaker_mapped">%1$s auf %2$d Kanäle abgebildet</string>
     <string name="undo">Rückgängig</string>
     <string name="redo">Wiederholen</string>
@@ -300,9 +299,7 @@
     <string name="output_choose">Diesen Ausgang verwenden</string>
     <string name="output_choose_body">Wähle den Ausgang, über den Android gerade wiedergibt. Dies ändert nur ADK-Einstellungen und leitet die Wiedergabe nicht um.</string>
     <string name="output_choose_hint">Ist der Ausgang unbekannt, wähle ihn über die Häkchen-Schaltfläche am Gerät.</string>
-    <string name="opra_description">OPRA teilt EQ-Profile der Community. Für zehn Bänder angepasst.</string>
     <string name="settings_general">Allgemein</string>
     <string name="app_info">Info</string>
     <string name="app_version">Version</string>
-    <string name="app_description">Einstellungen für Geräte-EQ und Raumklang.</string>
 </resources>

@@ -104,7 +104,7 @@ internal fun SpeakerEditor(s: Screen) {
         }
         if (s.eq.spatialVerified && s.eq.speakerAttenuationMb > 0)
             PairLine(str(R.string.speaker_pad),str(R.string.db,-s.eq.speakerAttenuationMb / 100f))
-        TextButton(onClick = { update { it.copy(placements = it.placements - role) } },
+        TextButton(shape = MaterialTheme.shapes.medium, onClick = { update { it.copy(placements = it.placements - role) } },
             enabled = role in setup.placements) { Text(str(R.string.speaker_reset)) }
     }
 }
@@ -118,17 +118,16 @@ internal fun SeatEditor(s: Screen) {
     }
     Glass {
         Title(str(R.string.seat))
-        Caption(str(R.string.seat_hint))
         val source = if (room.speakers.enabled) null else Placement(p.azimuth,0,p.distanceCm,0)
         SpeakerMap(room,null,{},::seat,source) { _,_,_ -> }
         Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
             Caption(str(R.string.seat_xy,room.seat.x,room.seat.y),Modifier.weight(1f))
-            TextButton(onClick = { seat(Seat()) },enabled = room.seat != Seat()) {
+            TextButton(shape = MaterialTheme.shapes.medium, onClick = { seat(Seat()) },enabled = room.seat != Seat()) {
                 Text(str(R.string.seat_home))
             }
         }
         var fine by rememberSaveable { mutableStateOf(false) }
-        TextButton(onClick = { fine = !fine }) { Text(str(R.string.seat_fine) + if (fine) "  ▴" else "  ▾") }
+        TextButton(shape = MaterialTheme.shapes.medium, onClick = { fine = !fine }) { Text(str(R.string.seat_fine) + if (fine) "  ▴" else "  ▾") }
         if (fine) {
             LevelSlider(str(R.string.seat_x),room.seat.x.toFloat(),5f..95f,1f,
                 label = { str(R.string.percent,it.roundToInt()) }) { seat(room.seat.copy(x = it.roundToInt())) }

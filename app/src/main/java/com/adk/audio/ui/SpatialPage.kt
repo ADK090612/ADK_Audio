@@ -158,7 +158,7 @@ internal fun StagePad(saved: RoomSource, enabled: Boolean, amount: Int, commit: 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Caption(str(R.string.degrees, position.angle) + "  ·  " + str(R.string.meters, position.cm / 100f),
             Modifier.weight(1f), highlight = draft != null)
-        TextButton(onClick = { submit(RoomSource(0, 100)) }) { Text(str(R.string.front)) }
+        TextButton(shape = MaterialTheme.shapes.medium, onClick = { submit(RoomSource(0, 100)) }) { Text(str(R.string.front)) }
     }
 }
 

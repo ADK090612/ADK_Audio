@@ -194,7 +194,7 @@ fun DevicesPage(s: Screen, wide: Boolean) {
                 var registering by remember { mutableStateOf(false) }
                 if (model != null) Caption(model, highlight = true)
                 Pill(str(R.string.register_earphone), Modifier.fillMaxWidth(), Glyph.PLUS) { registering = true }
-                if (model != null) TextButton(onClick = { s.vm.edit(p.id) { it.copy(earphoneId = null) } }) {
+                if (model != null) TextButton(shape = MaterialTheme.shapes.medium, onClick = { s.vm.edit(p.id) { it.copy(earphoneId = null) } }) {
                     Text(str(R.string.unregister_earphone))
                 }
                 if (registering) EarphonePicker(registered ?: tuning?.curve, name,
@@ -229,7 +229,7 @@ fun DevicesPage(s: Screen, wide: Boolean) {
             if (s.routes.canSelectOutput) {
                 Caption(str(R.string.output_choose_hint))
                 if (s.routes.evidence == com.adk.audio.platform.Evidence.SELECTED)
-                    TextButton(onClick = { s.vm.runtime.audio.chooseOutput(null) }) { Text(str(R.string.resume_auto)) }
+                    TextButton(shape = MaterialTheme.shapes.medium, onClick = { s.vm.runtime.audio.chooseOutput(null) }) { Text(str(R.string.resume_auto)) }
             }
             s.routes.rows.forEach { device ->
                 key(device.id) { DeviceRow(s, device) }

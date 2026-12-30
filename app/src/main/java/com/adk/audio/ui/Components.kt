@@ -122,7 +122,7 @@ fun Pill(label: String, modifier: Modifier = Modifier, glyph: Glyph? = null, acc
         else -> Color(0xff263447).copy(.07f)
     }
     val ink = if (danger) colors.error else if (accent) colors.onPrimary else colors.onSurface
-    Row(modifier.heightIn(min = 48.dp).scale(scale).alpha(if (enabled) 1f else .48f).clip(CircleShape)
+    Row(modifier.heightIn(min = 48.dp).scale(scale).alpha(if (enabled) 1f else .48f).clip(MaterialTheme.shapes.medium)
         .background(background).clickable(source, null, enabled, role = Role.Button, onClick = click)
         .padding(horizontal = 15.dp, vertical = 10.dp),
         Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
@@ -133,7 +133,8 @@ fun Pill(label: String, modifier: Modifier = Modifier, glyph: Glyph? = null, acc
 
 @Composable
 fun IconAction(icon: Glyph, label: String, checked: Boolean = false, action: () -> Unit) {
-    IconButton(onClick = action, modifier = Modifier.semantics { contentDescription = label }) {
+    IconButton(onClick = action, shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.semantics { contentDescription = label }) {
         Mark(icon, 22.dp, if (checked) MaterialTheme.colorScheme.primary else LocalContentColor.current, checked)
     }
 }
@@ -213,7 +214,8 @@ internal fun labelHeight(labels: List<String>, width: Dp, style: TextStyle): Dp 
 @Composable
 fun Choices(labels: List<String>, selected: Int, role: Role = Role.RadioButton, click: (Int) -> Unit) {
     val dark = LocalNight.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = MaterialTheme.shapes.medium
+    val optionShape = MaterialTheme.shapes.small
     BoxWithConstraints(Modifier.fillMaxWidth().clip(shape)
         .background(if (dark) Color.White.copy(.08f) else Ink.copy(.07f)).padding(4.dp)) {
         val width = maxWidth / labels.size
@@ -223,10 +225,10 @@ fun Choices(labels: List<String>, selected: Int, role: Role = Role.RadioButton, 
             val left by animateDpAsState(width * (drag ?: selected.coerceAtLeast(0).toFloat()),
                 if (drag == null) tween(220) else snap(), label = "choice")
             if (selected >= 0 || drag != null) Box(Modifier.offset { IntOffset(left.roundToPx(), 0) }
-                .width(width).height(height).clip(shape).background(Color.White.copy(if (dark) .20f else .92f)))
+                .width(width).height(height).clip(optionShape).background(Color.White.copy(if (dark) .20f else .92f)))
             Row(Modifier.fillMaxWidth().then(gesture).selectableGroup()) {
                 labels.forEachIndexed { index, label ->
-                    Box(Modifier.weight(1f).height(height).clip(shape)
+                    Box(Modifier.weight(1f).height(height).clip(optionShape)
                         .selectable(index == selected, interactionSource = null, indication = null, role = role) { click(index) }, Alignment.Center) {
                         Text(label, Modifier.padding(horizontal = 3.dp), style = style, textAlign = TextAlign.Center,
                             color = if (index == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -250,8 +252,10 @@ fun AdkDialog(title: String, cancel: () -> Unit, confirm: String, valid: Boolean
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 body()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    TextButton(onClick = cancel, modifier = Modifier.weight(1f)) { Text(str(R.string.cancel)) }
-                    TextButton(onClick = accept, enabled = valid, modifier = Modifier.weight(1f)) { Text(confirm) }
+                    TextButton(onClick = cancel, shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.weight(1f)) { Text(str(R.string.cancel)) }
+                    TextButton(onClick = accept, shape = MaterialTheme.shapes.medium,
+                        enabled = valid, modifier = Modifier.weight(1f)) { Text(confirm) }
                 }
             }
         }

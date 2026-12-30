@@ -185,7 +185,7 @@
     <string name="mix_reverted">出力ミックス EQ を適用できませんでした。</string>
     <string name="samsung_eq">Samsung サウンド設定</string>
     <string name="playing_id">再生中 · %1$d</string>
-    <string name="eq_saved_only">接続待ちです。再生アプリからEQを開くか、曲を再生し直してください。</string>
+    <string name="eq_saved_only">曲をもう一度再生してください。</string>
     <string name="eq_ambiguous">再生元が不明 · 保存のみ</string>
     <string name="eq_partial">一部のセッションは利用できません</string>
     <string name="eq_device_bands">機器の EQ · %1$d バンド</string>
@@ -271,7 +271,6 @@
     <string name="speakers_tab">スピーカー</string>
     <string name="single_source">単一音源</string>
     <string name="speaker_pad">共通減衰</string>
-    <string name="seat_hint">上が部屋の前方です。リスナーをドラッグして移動します。</string>
     <string name="speaker_mapped">%1$s配置を%2$dチャンネルに割り当て</string>
     <string name="undo">元に戻す</string>
     <string name="redo">やり直す</string>
@@ -300,9 +299,7 @@
     <string name="output_choose">この出力を使用</string>
     <string name="output_choose_body">Androidで再生中の出力を選んでください。ADKの設定のみを変更し、再生経路は変更しません。</string>
     <string name="output_choose_hint">出力を確認できない場合は、機器のチェックボタンで選択してください。</string>
-    <string name="opra_description">OPRAはコミュニティのEQプロファイルを共有します。10バンド用に調整しました。</string>
     <string name="settings_general">一般</string>
     <string name="app_info">情報</string>
     <string name="app_version">バージョン</string>
-    <string name="app_description">機器ごとのEQと空間オーディオ設定を管理します。</string>
 </resources>

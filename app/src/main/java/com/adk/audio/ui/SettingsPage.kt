@@ -70,7 +70,6 @@ fun SettingsPage(s: Screen, wide: Boolean) {
             Toggle(str(R.string.band_title, s.graph.readback.byFrequency.size), prefs.enabled,
                 large = true, onChange = s.enable)
             Toggle(str(R.string.auto_switch), prefs.automatic, onChange = vm::automatic)
-            if (prefs.automatic) Pill(str(R.string.resume_auto)) { vm.runtime.choose(null) }
         }
         Glass {
             Title(str(R.string.theme))
@@ -145,7 +144,7 @@ fun SettingsPage(s: Screen, wide: Boolean) {
             val readback = s.eq.readback.byFrequency
             if (readback.isNotEmpty()) {
                 var expanded by remember(s.eq.session) { mutableStateOf(false) }
-                TextButton(onClick = { expanded = !expanded }) {
+                TextButton(onClick = { expanded = !expanded }, shape = MaterialTheme.shapes.medium) {
                     Text(if (expanded) str(R.string.collapse_bands) else str(R.string.read_bands, readback.size))
                 }
                 if (expanded) readback.toSortedMap().forEach { (center, mb) ->
@@ -201,7 +200,6 @@ private fun AppInfo(wide: Boolean) {
         Glass {
             Title(str(R.string.app_name))
             PairLine(str(R.string.app_version), BuildConfig.VERSION_NAME)
-            Caption(str(R.string.app_description))
         }
         Glass {
             Title(str(R.string.licenses))
