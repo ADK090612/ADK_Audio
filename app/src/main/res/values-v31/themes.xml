@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ADKAudio.PlatformSplash" parent="Base.Theme.ADKAudio">
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/adk_splash_logo</item>
+    </style>
+    <style name="Theme.ADKAudio" parent="Theme.ADKAudio.PlatformSplash"/>
+</resources>
