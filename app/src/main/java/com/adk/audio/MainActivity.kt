@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        vm.runtime.registrations.open(intent.getStringExtra(com.adk.audio.platform.DeviceRegistrations.EXTRA_DEVICE))
         // Keep the system starting window until local settings can render the first screen.
         val decor = window.decorView
         decor.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
@@ -78,6 +79,11 @@ class MainActivity : ComponentActivity() {
             callingPackage?.let { vm.runtime.audio.panel(id, it) }
             setResult(RESULT_OK)
         }
+    }
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        vm.runtime.registrations.open(intent.getStringExtra(com.adk.audio.platform.DeviceRegistrations.EXTRA_DEVICE))
     }
     override fun onStop() {
         foreground = false

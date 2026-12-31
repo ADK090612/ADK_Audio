@@ -21,7 +21,7 @@ private val light = lightColorScheme(
 private val dark = darkColorScheme(
     background = Color.Black, surface = Color(0xff1c232b), onBackground = Color.White, onSurface = Color.White,
     onSurfaceVariant = Color(0xffc2cbd4), surfaceVariant = Color(0xff3d444c),
-    primary = Mint, onPrimary = Color(0xff062e22), secondary = Blue,
+    primary = light.primary, onPrimary = light.onPrimary, secondary = Blue,
     primaryContainer = Color(0xff174b3c), onPrimaryContainer = Mint,
     tertiary = Color(0xffffcc80), error = Color(0xffffa4a6),
     outline = Color(0xff8d99aa), outlineVariant = Color.White.copy(.14f)
@@ -34,9 +34,10 @@ fun ADKAudioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composab
     val colors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val context = LocalContext.current
         val system = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        val accent = dynamicLightColorScheme(context)
         // Keep the glass surfaces and readable neutral text. Only the accent
         // roles follow the device palette, including their paired text colors.
-        base.copy(primary = system.primary, onPrimary = system.onPrimary,
+        base.copy(primary = accent.primary, onPrimary = accent.onPrimary,
             primaryContainer = system.primaryContainer, onPrimaryContainer = system.onPrimaryContainer,
             inversePrimary = system.inversePrimary,
             secondary = system.secondary, onSecondary = system.onSecondary,

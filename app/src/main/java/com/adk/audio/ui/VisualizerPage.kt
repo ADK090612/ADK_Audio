@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.*
 import com.adk.audio.AudioViewModel
 import com.adk.audio.ui.theme.LocalNight
@@ -93,9 +94,11 @@ internal fun blueResponse(value: Float): Float {
 @Composable
 fun OutputBackdrop(frame: State<Light>) {
     val night = LocalNight.current
-    Canvas(Modifier.fillMaxSize().graphicsLayer()) {
-        val a = frame.value
-        if (a.level == 0f) return@Canvas
+    Canvas(Modifier.fillMaxSize().graphicsLayer()) { drawOutputBackdrop(frame.value, night) }
+}
+
+internal fun DrawScope.drawOutputBackdrop(a: Light, night: Boolean) {
+        if (a.level == 0f) return
         val blue = blueResponse(a.blue)
         val peak = maxOf(.001f, a.red, a.green, blue)
         fun glow(x: Float,y: Float,tint: Color,power: Float, brightness: Float = 1f) {
@@ -116,5 +119,4 @@ fun OutputBackdrop(frame: State<Light>) {
         glow(position(a.bassX), if (landscape) .74f else .76f,Color(0xffff264c),a.red)
         glow(position(a.midX), .50f,Color(0xff00ec87),a.green)
         glow(position(a.highX),.23f,Color(0xff338fff),blue,1.20f)
-    }
 }

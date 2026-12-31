@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
 import com.adk.audio.R
@@ -157,7 +158,11 @@ private fun Percent(title: String, value: Int, commit: (Int) -> Unit) {
 @Composable
 private fun RoomDiagram(room: RoomSpec, selected: Int, source: RoomSource, distance: Double, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Canvas(modifier) {
+    Canvas(modifier) { drawRoomDiagram(room, selected, source, distance, colors) }
+}
+
+internal fun DrawScope.drawRoomDiagram(room: RoomSpec, selected: Int, source: RoomSource,
+    distance: Double, colors: ColorScheme) {
         val dx = Offset(.86f, .39f) * room.width.toFloat()
         val dy = Offset(-.69f, .5f) * room.length.toFloat()
         val dz = Offset(0f, -room.height.toFloat())
@@ -199,7 +204,7 @@ private fun RoomDiagram(room: RoomSpec, selected: Int, source: RoomSource, dista
                 drawCircle(colors.primary,2.5.dp.toPx(),at)
             }
             drawCircle(colors.onSurface,4.dp.toPx(),listener)
-            return@Canvas
+            return
         }
         val emitter = point(x + (10 * distance * kotlin.math.sin(theta) / room.width).toFloat(),
             y - (10 * distance * kotlin.math.cos(theta) / room.length).toFloat(), z)
@@ -207,5 +212,4 @@ private fun RoomDiagram(room: RoomSpec, selected: Int, source: RoomSource, dista
         drawCircle(colors.onSurface, 3.dp.toPx(), listener)
         drawCircle(colors.surface, 5.dp.toPx(), emitter)
         drawCircle(colors.primary, 3.5.dp.toPx(), emitter)
-    }
 }

@@ -3,8 +3,8 @@ package com.adk.audio.platform
 import android.media.audiofx.Visualizer
 import kotlinx.coroutines.*
 
-/** Read-only foreground visualization. This path is independent of the optional mix EQ. */
-suspend fun watchOutput(draw: (Light) -> Unit) = withContext(Dispatchers.Default) {
+/** Read-only visualization for the visible app or its user-enabled widget service. Independent of mix EQ. */
+suspend fun watchOutput(minimumIntervalMs: Long = 0L, draw: (Light) -> Unit) = withContext(Dispatchers.Default) {
     val visualizer = Visualizer(0)
     try {
         val bounds = Visualizer.getCaptureSizeRange()
@@ -19,7 +19,7 @@ suspend fun watchOutput(draw: (Light) -> Unit) = withContext(Dispatchers.Default
             val light = analyzer.analyze(buffer)
             ensureActive()
             draw(light)
-            delay(if (light.level == 0f) 180L else 40L)
+            delay(maxOf(minimumIntervalMs, if (light.level == 0f) 180L else 40L))
         }
     } finally {
         runCatching { visualizer.setEnabled(false) }

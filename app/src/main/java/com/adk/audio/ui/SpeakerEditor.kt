@@ -79,7 +79,6 @@ internal fun SpeakerEditor(s: Screen) {
                 }
             }
         }
-        Caption(str(R.string.speaker_note))
         roles.chunked(4).forEach { row ->
             Choices(row.map { it.name },row.indexOf(role)) { selected = roles.indexOf(row[it]) }
         }

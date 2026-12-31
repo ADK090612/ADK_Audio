@@ -61,11 +61,29 @@ class AudioRuntime(private val app: Application) {
     val selected = combine(choices.filterNotNull(), audio.routes) { inputs, routes ->
         inputs.select(routes)
     }.stateIn(scope, SharingStarted.Eagerly, baseProfile)
+    internal val registrations = com.adk.audio.platform.DeviceRegistrations(app)
+    internal val updates = com.adk.audio.platform.AppUpdates(app, scope)
+    internal val widgetPresets = repository.eqPresets.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    internal val widgetEq = MutableStateFlow<EqHistory?>(null)
+    internal val widgetVisuals = com.adk.audio.platform.WidgetVisuals(app, this)
 
     init {
         scope.launch {
-            combine(settings.filterNotNull(), selected, systemLanguages) { s, p, locales ->
-                Triple(s.enabled, s.language to locales, p.id to p.name)
+            widgetEq.drop(1).collect {
+                settings.value?.let { prefs -> com.adk.audio.platform.AudioWidget.refresh(app, prefs, selected.value) }
+            }
+        }
+        scope.launch {
+            combine(audio.routes, profiles.filter { it.isNotEmpty() }, settings.filterNotNull()) { routes, profiles, prefs ->
+                Triple(routes, profiles, prefs.language)
+            }.distinctUntilChanged().collect { (routes, profiles, language) ->
+                registrations.language = language
+                registrations.observe(routes, profiles)
+            }
+        }
+        scope.launch {
+            combine(settings.filterNotNull(), selected, systemLanguages, audio.routes, widgetPresets) { s, p, locales, routes, presets ->
+                listOf(s, p, locales, routes, presets)
             }.distinctUntilChanged().collect {
                 val prefs = settings.value ?: return@collect
                 runCatching { com.adk.audio.platform.AudioWidget.refresh(app, prefs, selected.value) }
@@ -105,6 +123,8 @@ class AudioRuntime(private val app: Application) {
     fun foreground(value: Boolean) {
         visible.value = value
         if (value) {
+            widgetVisuals.syncWidgets()
+            registrations.refreshNotifications()
             audio.monitor(true)
             audio.resync()
         } else audio.cancelPendingMix()

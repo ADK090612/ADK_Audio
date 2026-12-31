@@ -10,10 +10,12 @@ import androidx.compose.ui.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adk.audio.R
 import com.adk.audio.data.*
 import com.adk.audio.platform.Output
 import com.adk.audio.platform.earphoneKey
+import com.adk.audio.platform.registrationDevices
 
 @Composable
 fun NameDialog(title: String, existing: String, close: () -> Unit, save: (String) -> Unit) {
@@ -182,24 +184,32 @@ fun DevicesPage(s: Screen, wide: Boolean) {
     val p = s.profile
     val output = s.routes.single
     val tuning = s.routes.earphoneKey?.let { s.settings.earphones[it] }
+    val registrations = s.vm.runtime.registrations
+    val registration by registrations.state.collectAsStateWithLifecycle()
+    val deviceKey = s.routes.registrationDevices().entries.firstOrNull { it.value == output }?.key
+    val deviceModel = deviceKey?.let { registration.ledger.models[it] }
     TwoColumns(wide, {
         key(p.id, s.routes.selectionIdentity) {
             Glass {
                 val name = output?.name?.takeIf { it.isNotBlank() } ?: output?.typeName() ?: str(R.string.unknown)
                 Title(name, Glyph.DEVICES)
                 PairLine(str(R.string.profile), p.label())
-                val registered = p.earphoneId?.let(EarphoneCatalog::find)
-                val model = registered?.let { it.name + " · " + it.modeLabel() }
-                    ?: p.earphoneId?.removePrefix("custom:")
+                val modelId = deviceModel ?: p.earphoneId
+                val registered = modelId?.let(EarphoneCatalog::find)
+                val model = modelId?.let { registeredModelLabel(it) }
                 var registering by remember { mutableStateOf(false) }
                 if (model != null) Caption(model, highlight = true)
                 Pill(str(R.string.register_earphone), Modifier.fillMaxWidth(), Glyph.PLUS) { registering = true }
-                if (model != null) TextButton(shape = MaterialTheme.shapes.medium, onClick = { s.vm.edit(p.id) { it.copy(earphoneId = null) } }) {
+                if (model != null) TextButton(shape = MaterialTheme.shapes.medium, onClick = {
+                    if (deviceKey != null && deviceModel != null) registrations.unregister(deviceKey)
+                    else s.vm.edit(p.id) { it.copy(earphoneId = null) }
+                }) {
                     Text(str(R.string.unregister_earphone))
                 }
                 if (registering) EarphonePicker(registered ?: tuning?.curve, name,
                     str(R.string.profile_model_hint), true, true, { registering = false }) { id ->
-                    s.vm.edit(p.id) { it.copy(earphoneId = id) }
+                    if (deviceKey != null) registrations.register(deviceKey, id)
+                    else s.vm.edit(p.id) { it.copy(earphoneId = id) }
                     registering = false
                 }
                 tuning?.curve?.let { active ->

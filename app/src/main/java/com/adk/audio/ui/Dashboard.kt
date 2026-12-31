@@ -34,6 +34,9 @@ enum class Page(val title: Int, val icon: Glyph) {
     DEVICES(R.string.profile_tab, Glyph.DEVICES)
 }
 
+internal val LocalUpdateBackdrop = staticCompositionLocalOf<(Boolean) -> Unit> { { _ -> } }
+internal val LocalUpdateBackdropY = staticCompositionLocalOf { Float.NaN }
+
 @Composable
 fun Profile.label() = if (id == BASE) str(R.string.base) else name
 
@@ -76,7 +79,12 @@ data class Screen(val vm: AudioViewModel, val settings: Settings, val eq: Equali
 @Composable
 fun Dashboard(vm: AudioViewModel, settings: Settings, visible: Boolean, enable: (Boolean) -> Unit) {
     var page by rememberSaveable { mutableStateOf(Page.EQ) }
+    var updateBackdrop by remember { mutableStateOf(false) }
+    var updateBackdropY by remember { mutableFloatStateOf(Float.NaN) }
+    val showUpdateBackdrop = remember { { on: Boolean -> updateBackdrop = on } }
+    var deviceParent by rememberSaveable { mutableStateOf(Page.EQ) }
     val runtime = vm.runtime
+    if (visible) DeviceRegistrationPrompt(runtime.registrations)
     val eq by runtime.audio.state.collectAsStateWithLifecycle()
     val routes by runtime.audio.routes.collectAsStateWithLifecycle()
     val profiles by runtime.profiles.collectAsStateWithLifecycle()
@@ -93,15 +101,32 @@ fun Dashboard(vm: AudioViewModel, settings: Settings, visible: Boolean, enable: 
     }
     val graph = remember(effective.levels) { GraphicBands.preview(effective.levels) }
     val lights = rememberLights(vm,settings,visible,routes.key)
-    val screen = Screen(vm, settings, eq, routes, profiles, profile, graph, lights, enable) { page = it }
-    BackHandler(page != Page.EQ) { page = Page.EQ }
+    val screen = Screen(vm, settings, eq, routes, profiles, profile, graph, lights, enable) { target ->
+        if (target == Page.DEVICES) deviceParent = page
+        page = if (page == Page.DEVICES && target == Page.EQ) deviceParent else target
+    }
+    BackHandler(page != Page.EQ) { page = if (page == Page.DEVICES) deviceParent else Page.EQ }
     val night = LocalNight.current
     val colors = MaterialTheme.colorScheme
     val holder = rememberSaveableStateHolder()
     val density = LocalDensity.current
     var bottom by remember { mutableStateOf(100.dp) }
-    CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
-        Box(Modifier.fillMaxSize().background(colors.background).drawBehind {
+    CompositionLocalProvider(LocalContentColor provides colors.onSurface, LocalUpdateBackdrop provides showUpdateBackdrop,
+        LocalUpdateBackdropY provides updateBackdropY) {
+        Box(Modifier.fillMaxSize().onSizeChanged { updateBackdropY = it.height * .46f }
+            .background(colors.background).drawBehind {
+            if (updateBackdrop) {
+                val unit = size.minDimension
+                val radius = unit * .22f
+                val origin = Offset(size.width * .5f, size.height * .46f)
+                listOf(Offset(-.060f, -.035f) to RedGlow, Offset(.060f, .035f) to GreenGlow,
+                    Offset.Zero to BlueGlow).forEach { (shift, color) ->
+                    val center = origin + shift * unit
+                    drawCircle(Brush.radialGradient(listOf(color.copy(if (night) .24f else .13f),
+                        color.copy(0f)), center, radius), radius, center)
+                }
+                return@drawBehind
+            }
             if (lights.on && !lights.failed) return@drawBehind
             val m = size.minDimension
             fun halo(x: Float, y: Float, radius: Float, color: Color, opacity: Float) {
@@ -113,7 +138,7 @@ fun Dashboard(vm: AudioViewModel, settings: Settings, visible: Boolean, enable: 
             halo(.94f,.45f,.68f,RedGlow,.15f)
             halo(.73f,.79f,.92f,BlueGlow,.25f)
         }) {
-            if (lights.on && !lights.failed) OutputBackdrop(lights.frame)
+            if (lights.on && !lights.failed && !updateBackdrop) OutputBackdrop(lights.frame)
             Box(Modifier.fillMaxSize().windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
                 val short = windowHeight() < 500.dp
@@ -124,10 +149,12 @@ fun Dashboard(vm: AudioViewModel, settings: Settings, visible: Boolean, enable: 
                         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                             val wide = maxWidth >= 720.dp
                             val pad = if (maxWidth < 380.dp) 16.dp else 22.dp
+                            val scroll = rememberScrollState()
                             Column(Modifier.widthIn(max = if (wide) 1024.dp else 580.dp).fillMaxSize()
                                 // Keep the viewport edge to edge under the floating bar. Only
                                 // the content tail needs clearance for the last control.
-                                .verticalScroll(rememberScrollState()).padding(horizontal = pad)
+                                .then(if (target == Page.SETTINGS && updateBackdrop) Modifier else Modifier.verticalScroll(scroll))
+                                .padding(horizontal = pad)
                                 .padding(top = if (short) 6.dp else 15.dp, bottom = bottom + 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 if (failed) Text(str(R.string.storage_error), color = colors.error)
@@ -146,7 +173,7 @@ fun Dashboard(vm: AudioViewModel, settings: Settings, visible: Boolean, enable: 
                     .onSizeChanged { bottom = with(density) { it.height.toDp() } }
                     .navigationBarsPadding().padding(top = if (short) 6.dp else 14.dp),
                     contentAlignment = Alignment.Center) {
-                    BottomBar(if (page.ordinal > Page.SETTINGS.ordinal) Page.EQ else page) { page = it }
+                    BottomBar(if (page == Page.DEVICES) deviceParent else page) { page = it }
                 }
             }
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = bottom))

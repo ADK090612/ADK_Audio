@@ -45,7 +45,7 @@ internal fun ConfirmOffSwitch(checked: Boolean, boot: Boolean = false, enabled: 
 }
 
 @Composable
-fun SettingsPage(s: Screen, wide: Boolean) {
+fun ColumnScope.SettingsPage(s: Screen, wide: Boolean) {
     val prefs = s.settings
     val vm = s.vm
     val service by vm.runtime.service.collectAsStateWithLifecycle()
@@ -57,10 +57,19 @@ fun SettingsPage(s: Screen, wide: Boolean) {
             accept = audio::confirmMix) { Caption(str(R.string.mix_timeout)) }
     }
     var section by rememberSaveable { mutableIntStateOf(0) }
-    Choices(listOf(str(R.string.settings_general), str(R.string.app_info)), section, role = Role.Tab) {
+    val updateBackdrop = LocalUpdateBackdrop.current
+    DisposableEffect(section, updateBackdrop) {
+        updateBackdrop(section == 2)
+        onDispose { updateBackdrop(false) }
+    }
+    Choices(listOf(str(R.string.settings_general), str(R.string.app_info), str(R.string.updates)), section, role = Role.Tab) {
         section = it
     }
-    BackHandler(section == 1) { section = 0 }
+    BackHandler(section != 0) { section = 0 }
+    if (section == 2) {
+        AppUpdatePage()
+        return
+    }
     if (section == 1) {
         AppInfo(wide)
         return
@@ -70,6 +79,9 @@ fun SettingsPage(s: Screen, wide: Boolean) {
             Toggle(str(R.string.band_title, s.graph.readback.byFrequency.size), prefs.enabled,
                 large = true, onChange = s.enable)
             Toggle(str(R.string.auto_switch), prefs.automatic, onChange = vm::automatic)
+            Pill(str(R.string.device_settings), Modifier.fillMaxWidth(), Glyph.DEVICES) {
+                s.navigate(Page.DEVICES)
+            }
         }
         Glass {
             Title(str(R.string.theme))
@@ -195,10 +207,21 @@ fun SettingsPage(s: Screen, wide: Boolean) {
 @Composable
 private fun AppInfo(wide: Boolean) {
     val link = LocalUriHandler.current
+    var releaseNotes by remember { mutableStateOf(false) }
+    if (releaseNotes) AdkDialog(str(R.string.release_notes) + " · " + BuildConfig.VERSION_NAME,
+        { releaseNotes = false }, str(R.string.back), accept = { releaseNotes = false }) {
+        Text(str(R.string.release_notes_012))
+    }
     TwoColumns(wide, {
         Glass {
-            Title(str(R.string.app_name))
-            PairLine(str(R.string.app_version), BuildConfig.VERSION_NAME)
+            Title(str(R.string.app_version))
+            PairLine(str(R.string.app_name), BuildConfig.VERSION_NAME)
+            Caption(str(R.string.build_number))
+            Text(BuildConfig.BUILD_NUMBER, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge,
+                maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Pill(str(R.string.release_notes)) {
+                releaseNotes = true
+            }
         }
         Glass {
             Title(str(R.string.licenses))

@@ -43,6 +43,7 @@ class AudioViewModel(application: Application) : AndroidViewModel(application) {
     }.filterNotNull().distinctUntilChanged()
 
     init {
+        viewModelScope.launch { editor.collect { runtime.widgetEq.value = it } }
         viewModelScope.launch {
             combine(frames, restoring) { frame, busy -> frame.takeUnless { busy } }
                 .filterNotNull().collect { (key, frame) ->

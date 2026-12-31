@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
@@ -70,14 +72,20 @@ internal fun VenueMark(venue: Venue, selected: Boolean) {
     val art = remember(venue) { motif(venue) }
     val colors = MaterialTheme.colorScheme
     val night = LocalNight.current
+    Canvas(Modifier.size(46.dp)) { drawVenueArt(art, colors, night, selected) }
+}
+
+internal fun DrawScope.drawVenueMark(venue: Venue, colors: ColorScheme) {
+    drawVenueArt(motif(venue), colors, true, false)
+}
+
+private fun DrawScope.drawVenueArt(art: Motif, colors: ColorScheme, night: Boolean, selected: Boolean) {
     val ink = if (selected) colors.primary else colors.onSurface.copy(.90f)
     val accent = if (selected) ink else if (night) art.color else
         androidx.compose.ui.graphics.lerp(art.color, colors.onSurface, .44f)
-    Canvas(Modifier.size(46.dp)) {
-        scale(size.width/48f, pivot = Offset.Zero) {
-            drawPath(art.fill, accent.copy(if (night) .15f else .12f))
-            drawPath(art.contour, ink, style = Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawPath(art.accent, accent, style = Stroke(2.15f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        }
+    scale(size.width/48f, pivot = Offset.Zero) {
+        drawPath(art.fill, accent.copy(if (night) .15f else .12f))
+        drawPath(art.contour, ink, style = Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(art.accent, accent, style = Stroke(2.15f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
