@@ -74,9 +74,9 @@ class RequestedFeaturesTest {
         ui.onNodeWithText(context.getString(R.string.release_notes)).performClick()
         ui.waitForIdle()
         ui.waitUntil(5000) {
-            ui.onAllNodesWithText(context.getString(R.string.release_notes_012)).fetchSemanticsNodes().isNotEmpty()
+            ui.onAllNodesWithText(context.getString(R.string.release_notes_013)).fetchSemanticsNodes().isNotEmpty()
         }
-        ui.onNodeWithText(context.getString(R.string.release_notes_012)).assertExists()
+        ui.onNodeWithText(context.getString(R.string.release_notes_013)).assertExists()
     }
 
     @Test fun primaryAccentMatchesBetweenThemes() {

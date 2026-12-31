@@ -8,12 +8,15 @@ suspend fun watchOutput(minimumIntervalMs: Long = 0L, draw: (Light) -> Unit) = w
     val visualizer = Visualizer(0)
     try {
         val bounds = Visualizer.getCaptureSizeRange()
-        val size = Integer.highestOneBit(minOf(bounds.last(), 1024)).coerceAtLeast(bounds.first())
+        val size = Integer.highestOneBit(minOf(bounds.last(), 4096)).coerceAtLeast(bounds.first())
         check(visualizer.setCaptureSize(size) == Visualizer.SUCCESS)
         check(visualizer.setScalingMode(Visualizer.SCALING_MODE_AS_PLAYED) == Visualizer.SUCCESS)
         check(visualizer.setEnabled(true) == Visualizer.SUCCESS)
         val buffer = ByteArray(size)
-        val analyzer = Spectrum(size, visualizer.samplingRate / 1000)
+        val sampleRate = visualizer.samplingRate / 1000
+        if (com.adk.audio.BuildConfig.DEBUG)
+            android.util.Log.d("ADK-visualizer-format", "sampleRateHz=$sampleRate captureSize=$size")
+        val analyzer = Spectrum(size, sampleRate)
         while (isActive) {
             check(visualizer.getWaveForm(buffer) == Visualizer.SUCCESS)
             val light = analyzer.analyze(buffer)

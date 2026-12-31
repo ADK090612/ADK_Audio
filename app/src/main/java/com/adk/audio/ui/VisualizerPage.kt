@@ -104,7 +104,7 @@ internal fun DrawScope.drawOutputBackdrop(a: Light, night: Boolean) {
         fun glow(x: Float,y: Float,tint: Color,power: Float, brightness: Float = 1f) {
             if (power < .008f) return
             val center = Offset(x*size.width,y*size.height)
-            val radius = size.minDimension*(.14f + power*.66f + a.level*.46f)
+            val radius = size.maxDimension*(.28f + power*.72f + a.level*.50f)
             fun local(strength: Float, pan: Float) =
                 strength/peak*(1f - kotlin.math.abs(x - (.5f+.4f*pan))*3f).coerceIn(0f,1f)
             val mix = Color(local(a.red,a.bassX),local(a.green,a.midX),local(blue,a.highX))

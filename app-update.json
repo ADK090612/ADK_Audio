@@ -1,10 +1,10 @@
 {
     "schemaVersion":  1,
     "applicationId":  "com.adk.audio",
-    "versionCode":  3,
-    "versionName":  "0.1.2",
-    "buildNumber":  "ADKAudio.20261231.0.1.2",
-    "sourceHash":  "8231543da33b8b7aadf9f02b2aee16541542a0c7df14e030c79f76e772712d82",
+    "versionCode":  4,
+    "versionName":  "0.1.3",
+    "buildNumber":  "ADKAudio.20270101.0.1.3",
+    "sourceHash":  "2327963afadd9353c02cb31b10ed4e23082660bd92a5be4756f228107b7bda2d",
     "apkUrl":  null,
     "sha256":  null
 }

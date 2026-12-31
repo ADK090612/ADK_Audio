@@ -210,7 +210,7 @@ private fun AppInfo(wide: Boolean) {
     var releaseNotes by remember { mutableStateOf(false) }
     if (releaseNotes) AdkDialog(str(R.string.release_notes) + " · " + BuildConfig.VERSION_NAME,
         { releaseNotes = false }, str(R.string.back), accept = { releaseNotes = false }) {
-        Text(str(R.string.release_notes_012))
+        Text(str(R.string.release_notes_013))
     }
     TwoColumns(wide, {
         Glass {

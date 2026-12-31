@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,6 +28,7 @@ import com.adk.audio.R
 import com.adk.audio.data.Levels
 import com.adk.audio.platform.gainFor
 import com.adk.audio.platform.earphoneKey
+import com.adk.audio.platform.bandLevel
 import com.adk.audio.ui.theme.LocalNight
 import kotlin.math.*
 
@@ -57,10 +59,12 @@ internal fun ToneButtons(s: Screen, apply: (Levels) -> Unit) {
 @Composable
 internal fun Fader(label: String, description: String, db: Float, low: Float, high: Float,
     modifier: Modifier, height: Dp, active: Boolean, preview: ((Float) -> Unit)? = null,
-    shared: SliderMotion? = null, set: (Float) -> Unit) {
+    shared: SliderMotion? = null, meter: (() -> Float)? = null, set: (Float) -> Unit) {
     val night = LocalNight.current
     val colors = MaterialTheme.colorScheme
     val motion = rememberSliderMotion(db, active, shared)
+    val actual by rememberUpdatedState(db)
+    val commit by rememberUpdatedState(set)
     var input by remember { mutableStateOf<String?>(null) }
     val display by remember(db, motion) { derivedStateOf { (motion.value(db)*10).roundToInt()/10f } }
     val travel = with(LocalDensity.current) { (height - 32.dp).toPx() }
@@ -86,6 +90,23 @@ internal fun Fader(label: String, description: String, db: Float, low: Float, hi
             stateDescription = level
             progressBarRangeInfo = ProgressBarRangeInfo(motion.value(db).coerceIn(low, high), low..high)
             if (active) setProgress { target -> set(target.coerceIn(low,high)); true } else disabled()
+        }.pointerInput(active, low, high, travel) {
+            if (active) detectTapGestures { point ->
+                val before = motion.value(actual)
+                val radius = 16.dp.toPx()
+                val thumbY = radius + ((high - before) / (high - low)).coerceIn(0f, 1f) * travel
+                val direction = when {
+                    point.y < thumbY - radius -> 1f
+                    point.y > thumbY + radius -> -1f
+                    else -> 0f
+                }
+                val target = ((before + direction) * 10f).roundToInt() / 10f
+                val next = target.coerceIn(low, high)
+                if (direction != 0f && next != before) {
+                    tick(before, next)
+                    motion.submit(next, commit)
+                }
+            }
         }.draggable(state, Orientation.Vertical, enabled = active, onDragStopped = {
             motion.drag?.let { motion.submit((it*10).roundToInt()/10f,set) }
         })) {
@@ -103,6 +124,7 @@ internal fun Fader(label: String, description: String, db: Float, low: Float, hi
                     listOf(accent.copy(if (night) .39f else .32f), accent.copy(.09f)),
                     startY = y, endY = bottom)
                 drawLine(glow,Offset(x,y),Offset(x,bottom),w,StrokeCap.Round)
+                drawFaderMeter(x, y, bottom, w, accent, meter?.invoke() ?: 0f)
             }
             drawLine(colors.onSurface.copy(.52f),Offset(x-w*.70f,zero),Offset(x+w*.70f,zero),
                 1.dp.toPx(),StrokeCap.Round)
@@ -126,6 +148,13 @@ internal fun Fader(label: String, description: String, db: Float, low: Float, hi
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 supportingText = { Text(str(R.string.range, low, high)) })
         }
+    }
+}
+
+internal fun DrawScope.drawFaderMeter(x: Float, top: Float, bottom: Float, width: Float, accent: Color, soundLevel: Float) {
+    val amount = if (soundLevel.isFinite()) soundLevel.coerceIn(0f, 1f) else 0f
+    if (amount > 0f && bottom > top) clipRect(top = top) {
+        drawLine(accent, Offset(x, bottom), Offset(x, bottom - (bottom - top) * amount), width, StrokeCap.Round)
     }
 }
 
@@ -202,7 +231,9 @@ fun EqualizerPage(s: Screen, wide: Boolean, p: com.adk.audio.data.Profile = s.pr
                                     str(R.string.short_k, formatFrequency(frequency / 1e6))
                                 else formatFrequency(frequency / 1000.0)
                                 Fader(label, com.adk.audio.ui.frequency(frequency), level/100f, low, high,
-                                    Modifier.width(width), height, true, shared = motions.getValue(frequency), preview = { value ->
+                                    Modifier.width(width), height, true, shared = motions.getValue(frequency),
+                                    meter = { if (s.lights.on && !s.lights.failed) s.lights.frame.value.bandLevel(frequency) else 0f },
+                                    preview = { value ->
                                         val session = s.eq.session
                                         if (session != null && session.id > 0 && s.eq.phase == EffectPhase.CONFIRMED) {
                                             s.vm.runtime.audio.previewBand(p.id, session, route, frequency, (value * 100).roundToInt())
@@ -218,11 +249,12 @@ fun EqualizerPage(s: Screen, wide: Boolean, p: com.adk.audio.data.Profile = s.pr
                             }
                         }
                         val ink = MaterialTheme.colorScheme.onSurface
-                        if (width*gains.size > this@BoxWithConstraints.maxWidth) Canvas(Modifier.fillMaxWidth().height(7.dp)) {
+                        if (width*gains.size > this@BoxWithConstraints.maxWidth) Canvas(Modifier.fillMaxWidth().height(24.dp)) {
                             val total = scroll.maxValue.toFloat() + size.width
                             val start = size.width * scroll.value / total
-                            drawRoundRect(ink.copy(.10f), Offset(0f,center.y),Size(size.width,3.dp.toPx()),CornerRadius(8f))
-                            drawRoundRect(ink.copy(.4f), Offset(start,center.y),Size(size.width*size.width/total,3.dp.toPx()),CornerRadius(8f))
+                            val h = 10.dp.toPx()
+                            drawRoundRect(ink.copy(.10f), Offset(0f,center.y-h/2),Size(size.width,h),CornerRadius(h/2))
+                            drawRoundRect(ink.copy(.4f), Offset(start,center.y-h/2),Size(size.width*size.width/total,h),CornerRadius(h/2))
                         }
                     }
                 }

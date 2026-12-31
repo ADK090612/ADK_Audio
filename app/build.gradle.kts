@@ -35,9 +35,9 @@ android {
         applicationId = "com.adk.audio"
         minSdk = 28
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.1.2"
-        buildConfigField("String", "BUILD_NUMBER", "\"ADKAudio.20261231.0.1.2\"")
+        versionCode = 4
+        versionName = "0.1.3"
+        buildConfigField("String", "BUILD_NUMBER", "\"ADKAudio.20270101.0.1.3\"")
         buildConfigField("String", "SOURCE_HASH", "\"$updateSourceHash\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

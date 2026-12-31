@@ -332,4 +332,5 @@
     <string name="update_settings">Update-Einstellungen und Status</string>
     <string name="release_notes">Versionshinweise anzeigen</string>
     <string name="release_notes_012">• Geräteeinstellungen und Modellregistrierung bei der ersten Verbindung hinzugefügt.\n• Akzentfarbe für dunkles und helles Design vereinheitlicht.\n• GitHub-Versionsprüfung sowie Download, Prüfung und Installation kompatibler APKs hinzugefügt.\n• Widgets zeigen Ausgabe, EQ, Raumeffekt, Lautsprecherkanäle und einen auf Audio reagierenden Hintergrund.\n• Beschreibung der Lautsprecheranordnung vereinfacht.</string>
+    <string name="release_notes_013">• Die drei auf Audio reagierenden Farbkreise reichen bis zu den Bildschirmrändern.\n• Der Balken unter jedem EQ-Regler füllt sich von unten in der Reglerfarbe mit dem Live-Pegel des Bands. Regler, Darstellung bei Stille und EQ-Einstellungen bleiben erhalten.\n• Tippen oberhalb oder unterhalb des Reglers ändert den Wert um ±1dB.\n• 31Hz-Anzeige verbessert und horizontalen Scrollbalken als dickere Pillenform gestaltet.</string>
 </resources>
