@@ -241,7 +241,7 @@ fun Choices(labels: List<String>, selected: Int, role: Role = Role.RadioButton, 
 
 @Composable
 fun AdkDialog(title: String, cancel: () -> Unit, confirm: String, valid: Boolean = true,
-    accept: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
+    accept: () -> Unit, dismissLabel: String? = str(R.string.cancel), body: @Composable ColumnScope.() -> Unit) {
     val languageContext = LocalContext.current
     val configuration = LocalConfiguration.current
     Dialog(onDismissRequest = cancel) {
@@ -252,8 +252,8 @@ fun AdkDialog(title: String, cancel: () -> Unit, confirm: String, valid: Boolean
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 body()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    TextButton(onClick = cancel, shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.weight(1f)) { Text(str(R.string.cancel)) }
+                    if (dismissLabel != null) TextButton(onClick = cancel, shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.weight(1f)) { Text(dismissLabel) }
                     TextButton(onClick = accept, shape = MaterialTheme.shapes.medium,
                         enabled = valid, modifier = Modifier.weight(1f)) { Text(confirm) }
                 }

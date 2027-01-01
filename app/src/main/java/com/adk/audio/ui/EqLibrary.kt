@@ -216,14 +216,13 @@ private fun PresetName(title: String, initial: String, names: List<String>, eq: 
         val copyName = EqPreset.uniqueName(name, names)
         val edit = { resolving = false }
         AdkDialog(str(R.string.eq_duplicate), edit, str(R.string.eq_replace),
-            accept = { save(existing, existing) }) {
+            accept = { save(existing, existing) }, dismissLabel = str(R.string.eq_edit_name)) {
             Text(str(R.string.eq_replace_target, existing))
             EqSummary(eq)
             if (!full) {
                 Pill(str(R.string.eq_save_numbered, copyName), Modifier.fillMaxWidth(), Glyph.PLUS,
                     accent = true) { save(copyName, null) }
             } else Caption(str(R.string.eq_full))
-            Pill(str(R.string.eq_edit_name), Modifier.fillMaxWidth(), click = edit)
         }
         return
     }

@@ -209,7 +209,7 @@ private fun AppInfo(wide: Boolean) {
     val link = LocalUriHandler.current
     var releaseNotes by remember { mutableStateOf(false) }
     if (releaseNotes) AdkDialog(str(R.string.release_notes) + " · " + BuildConfig.VERSION_NAME,
-        { releaseNotes = false }, str(R.string.back), accept = { releaseNotes = false }) {
+        { releaseNotes = false }, str(R.string.back), accept = { releaseNotes = false }, dismissLabel = null) {
         Text(str(R.string.release_notes_013))
     }
     TwoColumns(wide, {

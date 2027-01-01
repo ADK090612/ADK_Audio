@@ -332,5 +332,5 @@
     <string name="update_settings">Configurações e estado das atualizações</string>
     <string name="release_notes">Ver notas da versão</string>
     <string name="release_notes_012">• Adicionados ajustes do dispositivo e registro do modelo na primeira conexão.\n• Unificada a cor de destaque dos temas claro e escuro.\n• Adicionadas consulta ao GitHub e transferência, verificação e instalação de APKs compatíveis.\n• O widget mostra saída, EQ, efeito de sala, canais e fundo que reage ao áudio.\n• Simplificada a descrição dos alto-falantes.</string>
-    <string name="release_notes_013">• Os três círculos de cor se estendem até as bordas da tela.\n• A barra sob cada controle do EQ preenche de baixo para cima com a mesma cor conforme o som da faixa. O controle, a aparência em silêncio e os ajustes são preservados.\n• Toque acima ou abaixo para ajustar ±1dB.\n• A indicação de 31Hz foi melhorada e a barra horizontal ficou mais grossa em forma de pílula.</string>
+    <string name="release_notes_013">Otimização dos cálculos e correção de erros</string>
 </resources>

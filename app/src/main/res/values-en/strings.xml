@@ -332,5 +332,5 @@
     <string name="update_settings">Update settings and status</string>
     <string name="release_notes">View release notes</string>
     <string name="release_notes_012">• Added device settings and first-connection model registration prompts.\n• Matched the primary accent in dark and light themes.\n• Added GitHub version checks and compatible APK downloads, verification and installation.\n• Widgets show the output, EQ name, room effect, speaker channels and audio-reactive background.\n• Simplified the speaker layout description.</string>
-    <string name="release_notes_013">• Enlarged the three audio-reactive color circles to reach the edges of the screen.\n• The bar below each EQ thumb fills from the bottom in the same color with the live sound level of its band. The thumb, silent appearance and EQ settings stay unchanged.\n• Tap above or below a thumb to adjust by ±1dB.\n• Improved the 31Hz low-band display and widened the horizontal EQ scrollbar into a pill.</string>
+    <string name="release_notes_013">Performance optimizations and bug fixes</string>
 </resources>

@@ -332,5 +332,5 @@
     <string name="update_settings">Paramètres et état des mises à jour</string>
     <string name="release_notes">Voir les notes de version</string>
     <string name="release_notes_012">• Ajout des paramètres de périphérique et du modèle à la première connexion.\n• Harmonisation de la couleur principale des thèmes clair et sombre.\n• Vérification sur GitHub, téléchargement, validation et installation des APK compatibles.\n• Le widget affiche la sortie, EQ, salle, canaux et un fond réactif au son.\n• Simplification de la description des enceintes.</string>
-    <string name="release_notes_013">• Les trois cercles réactifs au son atteignent les bords de l’écran.\n• La barre sous chaque curseur EQ se remplit depuis le bas avec sa couleur selon le son de la bande. Le curseur, l’aspect au silence et les réglages sont conservés.\n• Touchez au-dessus ou au-dessous pour régler de ±1dB.\n• Affichage 31Hz amélioré et barre de défilement horizontale épaissie en forme de pilule.</string>
+    <string name="release_notes_013">Optimisation des calculs et correction des bugs</string>
 </resources>

@@ -332,5 +332,5 @@
     <string name="update_settings">업데이트 설정 및 확인</string>
     <string name="release_notes">릴리즈 노트 보기</string>
     <string name="release_notes_012">• 설정에 기기설정과 최초 연결 기종 등록 안내를 추가했습니다.\n• 다크·라이트 테마의 기본 포인트 색상을 통일했습니다.\n• GitHub 버전 확인과 호환 APK의 다운로드·검증·설치를 지원합니다.\n• 위젯에 출력 기기, EQ 이름, 룸효과, 스피커 채널과 소리 반응 배경을 표시합니다.\n• 스피커 배치의 설명 문구를 정리했습니다.</string>
-    <string name="release_notes_013">• 사운드 시각화의 세 색상 원을 확대해 화면 가장자리까지 퍼지도록 개선했습니다.\n• EQ 손잡이 아래 바가 각 음역대의 실시간 소리 세기에 따라 손잡이 색으로 밑에서 차오릅니다. 무음 시 디자인과 손잡이·EQ 값은 유지합니다.\n• 손잡이 위·아래를 눌러 ±1dB씩 조절할 수 있습니다.\n• 31Hz 저역 표시를 보완하고 EQ 가로 스크롤 막대를 두꺼운 pill 모양으로 바꿨습니다.</string>
+    <string name="release_notes_013">연산 최적화 및 오류 해결</string>
 </resources>

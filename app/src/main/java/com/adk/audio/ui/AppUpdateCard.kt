@@ -78,6 +78,6 @@ internal fun ColumnScope.AppUpdatePage() {
                 state.asset != null -> updates.download()
                 else -> resultOpen = false
             }
-        }) {}
+        }, dismissLabel = if (action == R.string.back) null else str(R.string.cancel)) {}
     }
 }

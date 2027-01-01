@@ -332,5 +332,5 @@
     <string name="update_settings">更新設定と確認</string>
     <string name="release_notes">リリースノートを見る</string>
     <string name="release_notes_012">• デバイス設定と初回接続時の機種登録案内を追加しました。\n• ダークとライトのアクセント色を統一しました。\n• GitHubでの更新確認と互換APKの取得・検証・インストールに対応しました。\n• ウィジェットに出力、EQ名、ルーム効果、チャンネル数と音に反応する背景を表示します。\n• スピーカー配置の説明を整理しました。</string>
-    <string name="release_notes_013">• 音に反応する3色の円を拡大し、画面の端まで広がるようにしました。\n• EQのつまみ下のバーが、各帯域の音の強さに応じて同じ色で下から満ちます。つまみ、無音時の外観、EQ設定は維持します。\n• つまみの上下をタップすると±1dBずつ調整できます。\n• 31Hzの低域表示を改善し、横スクロールバーを太いピル形にしました。</string>
+    <string name="release_notes_013">演算の最適化と不具合の修正</string>
 </resources>

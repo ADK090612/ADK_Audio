@@ -25,27 +25,52 @@ class Spectrum(private val size: Int, sampleRate: Int) {
     } + floatArrayOf(20000f)
     // Share coarse FFT bins by their overlap with each display band. This is a
     // visual energy estimate, not calibrated SPL or an EQ control/readback.
-    private val meterWeights = Array(size / 2) { bin -> FloatArray(meterCenters.size) { band ->
-        // At 96/192 kHz a short device capture has no separate 31 Hz bin.
-        // Share the observed first-bin low-frequency energy down to 20 Hz
-        // rather than leaving the first meter permanently zero. Such low
-        // bands are coarse estimates until the capture resolution allows separation.
-        val binLow = if (bin == 1) minOf((bin - .5f) * hz, 20f) else (bin - .5f) * hz
-        val binHigh = (bin + .5f) * hz
-        val low = maxOf(binLow, meterEdges[band])
-        val high = minOf(binHigh, meterEdges[band + 1], sampleRate / 2f)
-        ((high - low) / (binHigh - binLow)).coerceIn(0f, 1f)
-    } }
+    private val meterOffsets = IntArray(size / 2 + 1)
+    private val meterFirstBand = IntArray(size / 2)
+    // Store only nonzero overlaps, in consecutive band order for each bin.
+    // Most bins touch one band; there is no need to multiply by ten weights.
+    private val meterWeights = run {
+        val weights = ArrayList<Float>(size / 2 + meterCenters.size)
+        for (bin in 1 until size / 2) {
+            meterOffsets[bin] = weights.size
+            // Coarse captures share first-bin energy down to 20 Hz. The lowest
+            // meters remain estimates until capture resolution separates them.
+            val binLow = if (bin == 1) minOf((bin - .5f) * hz, 20f) else (bin - .5f) * hz
+            val binHigh = (bin + .5f) * hz
+            for (band in meterCenters.indices) {
+                val low = maxOf(binLow, meterEdges[band])
+                val high = minOf(binHigh, meterEdges[band + 1], sampleRate / 2f)
+                if (high > low) {
+                    if (weights.size == meterOffsets[bin]) meterFirstBand[bin] = band
+                    weights.add(((high - low) / (binHigh - binLow)).coerceIn(0f, 1f))
+                }
+            }
+        }
+        meterOffsets[size / 2] = weights.size
+        weights.toFloatArray()
+    }
     private val meterScale = 2f / (size * window.sumOf { (it * it).toDouble() }.toFloat())
+    private val logRange = ln1p(128f)
     private val monoMeter = FloatArray(meterCenters.size)
     private val leftMeter = FloatArray(meterCenters.size)
     private val rightMeter = FloatArray(meterCenters.size)
     private val dark = Light()
     private var previous = dark
 
-    private data class Energy(val low: Float = 0f, val mid: Float = 0f, val high: Float = 0f, val power: Float = 0f,
-        val bands: FloatArray? = null)
+    private class Energy(val bands: FloatArray? = null) {
+        var low = 0f
+        var mid = 0f
+        var high = 0f
+        var power = 0f
+        fun update(low: Float, mid: Float, high: Float, power: Float): Energy {
+            this.low = low; this.mid = mid; this.high = high; this.power = power
+            return this
+        }
+    }
     private val silent = Energy()
+    private val monoEnergy = Energy(monoMeter)
+    private val leftEnergy = Energy(leftMeter)
+    private val rightEnergy = Energy(rightMeter)
     private val input = FloatArray(size)
 
     fun analyze(bytes: ByteArray): Light {
@@ -98,8 +123,6 @@ class Spectrum(private val size: Int, sampleRate: Int) {
         rightMeter.fill(0f)
         for (i in 1 until size/2) {
             val f = i*hz
-            if (f < 20) continue
-            if (f > 20000) break
             // L=(Z[k]+conj(Z[N-k]))/2, R=(Z[k]-conj(Z[N-k]))/(2j)
             val lr = real[i] + real[size-i]
             val li = imag[i] - imag[size-i]
@@ -107,18 +130,24 @@ class Spectrum(private val size: Int, sampleRate: Int) {
             val ri = real[size-i] - real[i]
             val l = (lr*lr + li*li)*.25f
             val r = (rr*rr + ri*ri)*.25f
-            for (band in meterCenters.indices) {
-                leftMeter[band] += l * meterWeights[i][band]
-                rightMeter[band] += r * meterWeights[i][band]
+            var band = meterFirstBand[i]
+            for (weight in meterOffsets[i] until meterOffsets[i + 1]) {
+                leftMeter[band] += l * meterWeights[weight]
+                rightMeter[band] += r * meterWeights[weight]
+                band++
             }
+            // A bin centred outside 20..20000 Hz may still overlap a meter.
+            // Apply its overlap before the backdrop's centre-frequency cutoff.
             when {
+                f < 20 -> continue
                 f < 250 -> { lb += l; rb += r }
                 f < 4000 -> { lm += l; rm += r }
-                else -> { lh += l; rh += r }
+                f <= 20000 -> { lh += l; rh += r }
+                else -> break
             }
         }
-        return display(if (lp < size*.00001f) silent else Energy(lb,lm,lh,lp,leftMeter),
-            if (rp < size*.00001f) silent else Energy(rb,rm,rh,rp,rightMeter))
+        return display(if (lp < size*.00001f) silent else leftEnergy.update(lb,lm,lh,lp),
+            if (rp < size*.00001f) silent else rightEnergy.update(rb,rm,rh,rp))
     }
 
     private fun analyzeChannel(): Energy {
@@ -139,7 +168,9 @@ class Spectrum(private val size: Int, sampleRate: Int) {
         for (i in 1 until size/2) {
             val frequency = i*hz
             val energy = real[i]*real[i] + imag[i]*imag[i]
-            for (band in meterCenters.indices) monoMeter[band] += energy * meterWeights[i][band]
+            var band = meterFirstBand[i]
+            for (weight in meterOffsets[i] until meterOffsets[i + 1])
+                monoMeter[band++] += energy * meterWeights[weight]
             when {
                 frequency < 20 -> continue
                 frequency < 250 -> bass += energy
@@ -148,7 +179,7 @@ class Spectrum(private val size: Int, sampleRate: Int) {
                 else -> break
             }
         }
-        return Energy(bass,mids,highs,power,monoMeter)
+        return monoEnergy.update(bass,mids,highs,power)
     }
 
     private fun transform() {
@@ -181,7 +212,7 @@ class Spectrum(private val size: Int, sampleRate: Int) {
         val mids = left.mid + right.mid
         val highs = left.high + right.high
         val norm = max(.001f,bass+mids+highs)
-        val level = (ln1p(sqrt((left.power + right.power)/(2*size)))/ln1p(128f)).coerceIn(0f,1f)
+        val level = (ln1p(sqrt((left.power + right.power)/(2*size)))/logRange).coerceIn(0f,1f)
         val r = sqrt(bass/norm)*level
         val g = sqrt(mids/norm)*level
         val b = sqrt(highs/norm)*level
@@ -201,7 +232,7 @@ class Spectrum(private val size: Int, sampleRate: Int) {
             List(meterCenters.size) { index ->
                 val energy = ((left.bands?.get(index) ?: 0f) + (right.bands?.get(index) ?: 0f)) * .5f
                 val rms = sqrt((energy * meterScale).coerceAtLeast(0f))
-                val target = (ln1p(rms) / ln1p(128f)).coerceIn(0f, 1f)
+                val target = (ln1p(rms) / logRange).coerceIn(0f, 1f)
                 val old = p.bandLevels.getOrElse(index) { 0f }
                 val result = old + (target - old) * if (target > old) .55f else .18f
                 if (result < .005f) 0f else result
