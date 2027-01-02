@@ -1,6 +1,7 @@
 package com.adk.audio.ui.theme
 
 import android.os.Build
+import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -27,12 +28,11 @@ private val dark = darkColorScheme(
     outline = Color(0xff8d99aa), outlineVariant = Color.White.copy(.14f)
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ADKAudioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+internal val LocalDiagramColors = staticCompositionLocalOf { dark }
+
+private fun appColors(darkTheme: Boolean, context: Context): ColorScheme {
     val base = if (darkTheme) dark else light
-    val colors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val context = LocalContext.current
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val system = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         val accent = dynamicLightColorScheme(context)
         // Keep the glass surfaces and readable neutral text. Only the accent
@@ -46,9 +46,18 @@ fun ADKAudioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composab
             tertiaryContainer = system.tertiaryContainer, onTertiaryContainer = system.onTertiaryContainer,
             surfaceTint = system.surfaceTint)
     } else base
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ADKAudioTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val colors = appColors(darkTheme, context)
+    val diagrams = if (darkTheme) colors else appColors(true, context)
     // Custom controls already animate position or scale. Prevent a second flash
     // on Material icons, dialogs, menu rows and text buttons in either theme.
-    CompositionLocalProvider(LocalNight provides darkTheme, LocalRippleConfiguration provides null) {
+    CompositionLocalProvider(LocalNight provides darkTheme, LocalDiagramColors provides diagrams,
+        LocalRippleConfiguration provides null) {
         MaterialTheme(colorScheme = colors, typography = Typography,
             shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
                 large = RoundedCornerShape(24.dp), extraLarge = RoundedCornerShape(28.dp)), content = content)

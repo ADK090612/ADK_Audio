@@ -117,13 +117,15 @@ fun Dashboard(vm: AudioViewModel, settings: Settings, visible: Boolean, enable: 
             .background(colors.background).drawBehind {
             if (updateBackdrop) {
                 val unit = size.minDimension
-                val radius = unit * .22f
+                val radius = unit * .34f
                 val origin = Offset(size.width * .5f, size.height * .46f)
-                listOf(Offset(-.060f, -.035f) to RedGlow, Offset(.060f, .035f) to GreenGlow,
-                    Offset.Zero to BlueGlow).forEach { (shift, color) ->
+                listOf(Offset(-.070f, -.025f) to Color(0xFFB4E5A2),
+                    Offset(.070f, .025f) to Color(0xFFFFBF3F)).forEach { (shift, color) ->
                     val center = origin + shift * unit
-                    drawCircle(Brush.radialGradient(listOf(color.copy(if (night) .24f else .13f),
-                        color.copy(0f)), center, radius), radius, center)
+                    drawCircle(Brush.radialGradient(
+                        0f to color.copy(if (night) .36f else .64f),
+                        .55f to color.copy(if (night) .18f else .32f),
+                        1f to color.copy(0f), center = center, radius = radius), radius, center)
                 }
                 return@drawBehind
             }

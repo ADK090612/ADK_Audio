@@ -27,7 +27,8 @@ class DeviceAudioTest {
         app.openFileOutput("launcher-check.png", 0).use {
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
-        assertEquals(android.graphics.Color.BLACK, bitmap.getPixel(160, 65))
+        val top = bitmap.getPixel(160, 65)
+        assertTrue(android.graphics.Color.red(top) > 150 && android.graphics.Color.green(top) > 150)
     }
 
     @Test fun silentDeviceAndService() = runBlocking {

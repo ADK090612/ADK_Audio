@@ -141,10 +141,18 @@ internal class SystemEffects(private val changed: (Boolean) -> Unit) {
         return true
     }
 
+    fun protectInput() {
+        val processor = ten ?: return
+        // A concurrent layout or control change is handled by the next full check.
+        runCatching { processor.protectInput() }.onFailure { processor.invalidate() }
+    }
+
     fun channelCountChanged(before: Int): Boolean {
         val processor = ten?.effect ?: dynamics ?: return false
         return runCatching { processor.channelCount != before }.getOrDefault(true)
     }
+
+    fun resetDetected(before: EqualizerState) = ten?.resetDetected(before) ?: true
 
     fun reconcile(
         requested: Boolean, sessions: SessionBook, caps: Capabilities?, profile: Profile, write: Boolean = true,

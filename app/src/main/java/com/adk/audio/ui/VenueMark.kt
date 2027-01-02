@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 import com.adk.audio.data.Venue
-import com.adk.audio.ui.theme.LocalNight
+import com.adk.audio.ui.theme.LocalDiagramColors
 
 // Original 48-unit architectural pictograms. Each surface, contour and detail is cached per row.
 private class Motif(val color: Color, surface: String, line: String, detail: String) {
@@ -70,21 +70,19 @@ private fun motif(venue: Venue) = when (venue) {
 @Composable
 internal fun VenueMark(venue: Venue, selected: Boolean) {
     val art = remember(venue) { motif(venue) }
-    val colors = MaterialTheme.colorScheme
-    val night = LocalNight.current
-    Canvas(Modifier.size(46.dp)) { drawVenueArt(art, colors, night, selected) }
+    val colors = LocalDiagramColors.current
+    Canvas(Modifier.size(46.dp)) { drawVenueArt(art, colors, selected) }
 }
 
 internal fun DrawScope.drawVenueMark(venue: Venue, colors: ColorScheme) {
-    drawVenueArt(motif(venue), colors, true, false)
+    drawVenueArt(motif(venue), colors, false)
 }
 
-private fun DrawScope.drawVenueArt(art: Motif, colors: ColorScheme, night: Boolean, selected: Boolean) {
+private fun DrawScope.drawVenueArt(art: Motif, colors: ColorScheme, selected: Boolean) {
     val ink = if (selected) colors.primary else colors.onSurface.copy(.90f)
-    val accent = if (selected) ink else if (night) art.color else
-        androidx.compose.ui.graphics.lerp(art.color, colors.onSurface, .44f)
+    val accent = if (selected) ink else art.color
     scale(size.width/48f, pivot = Offset.Zero) {
-        drawPath(art.fill, accent.copy(if (night) .15f else .12f))
+        drawPath(art.fill, accent.copy(.15f))
         drawPath(art.contour, ink, style = Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawPath(art.accent, accent, style = Stroke(2.15f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }

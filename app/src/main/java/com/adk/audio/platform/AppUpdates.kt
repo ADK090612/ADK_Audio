@@ -38,7 +38,8 @@ internal data class UpdateAsset(val url: String, val digest: String?, val versio
 internal data class AppUpdateState(
     val busy: Boolean = false, val message: Int? = null, val remoteVersion: String? = null,
     val asset: UpdateAsset? = null, val ready: File? = null, val progress: Float? = null,
-    val sourceMatches: Boolean? = null
+    val sourceMatches: Boolean? = null,
+    val downloadedBytes: Long = 0L, val totalBytes: Long? = null
 )
 
 internal class AppUpdates(private val context: Context, private val scope: CoroutineScope) {
@@ -87,7 +88,8 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
         val before = mutable.value
         val asset = before.asset ?: return
         if (before.busy) return
-        mutable.value = before.copy(busy = true, message = R.string.update_downloading, ready = null)
+        mutable.value = before.copy(busy = true, message = R.string.update_downloading, ready = null,
+            progress = null, downloadedBytes = 0L, totalBytes = null)
         scope.launch {
             val target = File(context.cacheDir, "updates/update.apk")
             try {
@@ -98,6 +100,8 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
                         check(connection.responseCode == 200)
                         val expected = connection.contentLengthLong
                         require(expected <= MAX_APK)
+                        mutable.value = mutable.value.copy(totalBytes = expected.takeIf { it > 0 },
+                            progress = if (expected > 0) 0f else null)
                         connection.inputStream.use { input -> target.outputStream().use { output ->
                             val buffer = ByteArray(32768)
                             var count = 0L
@@ -108,11 +112,13 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
                                 count += read
                                 require(count <= MAX_APK)
                                 output.write(buffer, 0, read)
-                                if (expected > 0) mutable.value = mutable.value.copy(progress = (count.toFloat() / expected).coerceIn(0f, 1f))
+                                mutable.value = mutable.value.copy(downloadedBytes = count,
+                                    progress = if (expected > 0) (count.toFloat() / expected).coerceIn(0f, 1f) else null)
                             }
                             check(count > 0 && (expected < 0 || count == expected))
                         } }
                     } finally { connection.disconnect() }
+                    mutable.value = mutable.value.copy(message = R.string.update_verifying, progress = 1f)
                     asset.digest?.let { expected ->
                         val digest = MessageDigest.getInstance("SHA-256")
                         target.inputStream().use { input ->
@@ -123,9 +129,17 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
                     }
                     verify(target, asset.version)
                 }
-                mutable.value = before.copy(message = R.string.update_ready, ready = target)
-            } catch (e: CancellationException) { target.delete(); throw e }
-            catch (_: Exception) { target.delete(); mutable.value = before.copy(message = R.string.update_download_failed, ready = null) }
+                mutable.value = before.copy(message = R.string.update_ready, ready = target,
+                    progress = null, downloadedBytes = 0L, totalBytes = null)
+            } catch (e: CancellationException) {
+                target.delete()
+                mutable.value = before.copy(ready = null, progress = null, downloadedBytes = 0L, totalBytes = null)
+                throw e
+            } catch (_: Exception) {
+                target.delete()
+                mutable.value = before.copy(message = R.string.update_download_failed, ready = null,
+                    progress = null, downloadedBytes = 0L, totalBytes = null)
+            }
         }
     }
 

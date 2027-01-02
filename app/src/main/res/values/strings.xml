@@ -314,7 +314,10 @@
     <string name="update_local_newer">설치된 앱의 버전이 GitHub 소스보다 높습니다.</string>
     <string name="update_source_differs">버전은 같지만 설치된 빌드와 GitHub의 소스 파일이 다릅니다.</string>
     <string name="update_check_failed">업데이트를 확인하지 못했습니다. 네트워크 연결이나 GitHub 접근 상태를 확인한 뒤 다시 시도해 주세요.</string>
-    <string name="update_downloading">업데이트 APK를 다운로드하고 검증하고 있습니다.</string>
+    <string name="update_downloading">업데이트를 다운로드하고 있습니다.</string>
+    <string name="update_verifying">다운로드 완료 · APK를 검증하고 있습니다.</string>
+    <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
+    <string name="update_download_received">%1$s 다운로드됨</string>
     <string name="update_ready">APK 검증이 끝났습니다. 설치를 눌러 업데이트해 주세요.</string>
     <string name="update_download_failed">APK를 다운로드하거나 검증하지 못했습니다. 패키지명·버전·서명이 현재 앱과 호환되어야 합니다.</string>
     <string name="update_allow_install">이 앱의 설치 허용을 켠 뒤 돌아와 설치를 다시 눌러 주세요.</string>
@@ -332,5 +335,5 @@
     <string name="update_settings">업데이트 설정 및 확인</string>
     <string name="release_notes">릴리즈 노트 보기</string>
     <string name="release_notes_012">• 설정에 기기설정과 최초 연결 기종 등록 안내를 추가했습니다.\n• 다크·라이트 테마의 기본 포인트 색상을 통일했습니다.\n• GitHub 버전 확인과 호환 APK의 다운로드·검증·설치를 지원합니다.\n• 위젯에 출력 기기, EQ 이름, 룸효과, 스피커 채널과 소리 반응 배경을 표시합니다.\n• 스피커 배치의 설명 문구를 정리했습니다.</string>
-    <string name="release_notes_013">연산 최적화 및 오류 해결</string>
+    <string name="release_notes_013">• 채널·앱 전환 시 오디오 효과 연결을 개선했습니다.\n• 업데이트 다운로드 진행률·용량 표시와 확인 화면을 개선했습니다.\n• 앱 아이콘을 변경하고 라이트·다크 모드의 그래프·도형 색을 통일했습니다.\n• EQ 알림 설정을 개선했습니다.\n• 간체 중국어를 지원합니다.</string>
 </resources>

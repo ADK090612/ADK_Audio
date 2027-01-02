@@ -143,7 +143,9 @@ internal fun SpeakerMap(room: RoomSpec, selected: Speaker?, select: (Speaker) ->
     single: Placement? = null, save: (Speaker,Int,Int) -> Unit) {
     val setup = room.speakers
     val roles = if (single == null) setup.layout.roles else listOf(Speaker.C)
-    val colors = MaterialTheme.colorScheme
+    val colors = com.adk.audio.ui.theme.LocalDiagramColors.current
+    val gridColor = MaterialTheme.colorScheme.onSurface
+    val backdrop = MaterialTheme.colorScheme.onSurface.copy(.05f)
     val text = rememberTextMeasurer(cacheSize = 16)
     val style = MaterialTheme.typography.labelSmall
     val current by rememberUpdatedState(selected)
@@ -160,7 +162,7 @@ internal fun SpeakerMap(room: RoomSpec, selected: Speaker?, select: (Speaker) ->
     fun point(v: DoubleArray,center: Offset,scale: Float) =
         center + Offset(v[1].toFloat(),-v[0].toFloat()) * scale
     Canvas(Modifier.fillMaxWidth().aspectRatio((w/h).coerceIn(.85f,1.4f))
-        .background(colors.onSurface.copy(.05f),MaterialTheme.shapes.medium).pointerInput(room) {
+        .background(backdrop,MaterialTheme.shapes.medium).pointerInput(room) {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val middle = Offset(size.width/2f,size.height/2f)
@@ -207,7 +209,7 @@ internal fun SpeakerMap(room: RoomSpec, selected: Speaker?, select: (Speaker) ->
         val seat = listener(draft ?: room.seat,center,scale)
         val x = w*scale/2
         val y = h*scale/2
-        val grid = colors.onSurface.copy(.16f)
+        val grid = gridColor.copy(.35f)
         for (n in -2..2) {
             drawLine(grid,center + Offset(n*x/2,-y),center + Offset(n*x/2,y),1.dp.toPx())
             drawLine(grid,center + Offset(-x,n*y/2),center + Offset(x,n*y/2),1.dp.toPx())

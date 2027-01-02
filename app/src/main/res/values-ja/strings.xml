@@ -314,7 +314,10 @@
     <string name="update_local_newer">インストール済みのバージョンはGitHubより新しいものです。</string>
     <string name="update_source_differs">バージョンは同じですが、ソースファイルが異なります。</string>
     <string name="update_check_failed">更新を確認できませんでした。接続とGitHubへのアクセスを確認して再試行してください。</string>
-    <string name="update_downloading">更新APKをダウンロードして検証しています。</string>
+    <string name="update_downloading">更新をダウンロードしています。</string>
+    <string name="update_verifying">ダウンロード完了 · APKを検証しています。</string>
+    <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
+    <string name="update_download_received">%1$s ダウンロード済み</string>
     <string name="update_ready">APKの検証が完了しました。インストールを押してください。</string>
     <string name="update_download_failed">APKを取得または検証できませんでした。パッケージ、バージョン、署名の互換性が必要です。</string>
     <string name="update_allow_install">このアプリからのインストールを許可し、戻ってもう一度インストールを押してください。</string>
@@ -332,5 +335,5 @@
     <string name="update_settings">更新設定と確認</string>
     <string name="release_notes">リリースノートを見る</string>
     <string name="release_notes_012">• デバイス設定と初回接続時の機種登録案内を追加しました。\n• ダークとライトのアクセント色を統一しました。\n• GitHubでの更新確認と互換APKの取得・検証・インストールに対応しました。\n• ウィジェットに出力、EQ名、ルーム効果、チャンネル数と音に反応する背景を表示します。\n• スピーカー配置の説明を整理しました。</string>
-    <string name="release_notes_013">演算の最適化と不具合の修正</string>
+    <string name="release_notes_013">• チャンネル・アプリ切り替え時の音響効果を改善しました。\n• 更新のダウンロード進捗・容量表示と確認画面を改善しました。\n• アプリアイコンを変更し、テーマ間のグラフ・図形の色を統一しました。\n• EQ通知設定を改善しました。\n• 簡体字中国語に対応しました。</string>
 </resources>

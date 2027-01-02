@@ -132,6 +132,27 @@ class PlaybackRowsTest {
         assertEquals(listOf(-2,3), order.takeLast(2))
     }
 
+    @Test fun overlapAttachesIncomingBeforeInspectingOldButKeepsPrimary() {
+        var id = 0
+        val order = mutableListOf<Int>()
+        val engines = SessionEngines({ ++id }) { order.add(-it) }
+        val a = Session(11, "a")
+        val b = Session(12, "b")
+        engines.select(listOf(a))
+        fun apply(targets: List<Session>) = engines.reconcile(targets) { i, handle ->
+            order.add(handle)
+            targets[i].id to handle
+        }
+        assertEquals(listOf(11 to 1, 12 to 2), apply(listOf(a, b)))
+        assertEquals(listOf(2, 1), order)
+        order.clear()
+        assertEquals(listOf(12 to 2), apply(listOf(b)))
+        assertEquals(listOf(-1, 2), order)
+        order.clear()
+        assertEquals(listOf(11 to 3, 12 to 2), apply(listOf(a, b)))
+        assertEquals(listOf(3, 2), order)
+    }
+
     @Test fun reuseAndReadFailureNeverReviveStaleOwners() {
         val book = SessionBook()
         book.receive(41, "old", true)

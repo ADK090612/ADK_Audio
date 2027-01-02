@@ -10,6 +10,18 @@ internal class ChannelEqWriter {
     val ready get() = prior != null
     fun guardFor(db: Float) = minOf(gain ?: db, db)
 
+    // A playback callback can precede a complete reset of the insert. Restore
+    // missing attenuation before the much slower per-band verification. Never
+    // increase gain here, even if the previously applied profile had a boost.
+    fun protectInput(count: Int, read: (Int) -> Float, input: (Int, Float) -> Unit) {
+        val guard = gain ?: return
+        if (!ready || count != channels || guard >= 0f) return
+        for (ch in 0 until count) {
+            val actual = read(ch)
+            if (!actual.isFinite() || actual > guard + .05f) input(ch, guard)
+        }
+    }
+
     /** The public constructor already checked every parameter in its supplied config. */
     fun seed(count: Int, levels: Levels, db: Float) {
         require(count in 1..32 && db.isFinite() && levels.byFrequency.keys == GraphicBands.centers.toSet())

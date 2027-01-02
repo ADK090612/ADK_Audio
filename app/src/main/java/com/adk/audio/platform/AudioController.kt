@@ -82,10 +82,10 @@ class AudioController(private val context: Context) {
                     val available = SessionSource.available(context)
                     if (!retry && available && (ids.isNullOrEmpty() || sessions.awaiting(ids))) {
                         retry = true
-                        scheduleCheck(if (followUp) 24L else 130L)
+                        scheduleCheck(if (followUp) 0L else 130L)
                     } else {
                         updatePlayback(if (available) ids else null)
-                        if (followUp && available) scheduleCheck(24L)
+                        if (followUp && available) scheduleCheck(0L)
                     }
                     followUp = false
                 }
@@ -98,8 +98,7 @@ class AudioController(private val context: Context) {
         val count = sessions.count
         sessions.playback(rows)
         val changed = previous != sessions.targets || count != sessions.count
-        if (chains.anyChannelChange()) applyEffects()
-        else if (changed) reconcileSessions()
+        if (changed || chains.anyChannelChange()) reconcileSessions()
     }
 
     // A successor needs an insert immediately. Do not read all the channels
@@ -117,7 +116,12 @@ class AudioController(private val context: Context) {
     }
 
     private fun queuePlaybackCheck() {
+        // Start a permitted background read before probing the previous insert.
+        queueSnapshot()
         queueTopologyCheck()
+    }
+
+    private fun queueSnapshot() {
         if (!active || !enabled || sessions.local != null || !SessionSource.available(context)) {
             generation++
             handler.removeCallbacks(readPlayback)
@@ -194,6 +198,9 @@ class AudioController(private val context: Context) {
     private val chains = SessionEngines({ Chain() }, Chain::release)
     // Some players reuse a session between stereo and Atmos. A native layout can
     // settle after the public playback callback, so check a bounded burst only.
+    // Probe the count immediately, then again while the mixer settles. A full
+    // readback of the outgoing 12-channel insert can block an incoming OPEN.
+    private val topologyDelays = longArrayOf(0L, 8L, 16L, 40L, 80L, 160L, 320L)
     private var topologyQueued = false
     private var topologyStep = 0
     private val topologyCheck = object : Runnable {
@@ -202,10 +209,19 @@ class AudioController(private val context: Context) {
                 topologyQueued = false
                 return
             }
-            val verify = topologyStep == 0 || topologyStep == 3
-            if (verify || chains.anyChannelChange()) applyEffects()
+            if (chains.anyChannelChange()) reconcileSessions()
+            else if (topologyStep == 0) {
+                // A decoder can reset gain even when its channel count stays fixed.
+                chains.forEach { it.effects.protectInput() }
+            } else if (topologyStep == 2) {
+                var reset = false
+                chains.forEach { chain ->
+                    if (chain.last?.let(chain.effects::resetDetected) != false) reset = true
+                }
+                if (reset) applyEffects()
+            } else if (topologyStep == topologyDelays.lastIndex) applyEffects()
             topologyStep++
-            if (topologyStep < 4) handler.postDelayed(this, longArrayOf(0L, 24L, 64L, 128L)[topologyStep])
+            if (topologyStep < topologyDelays.size) handler.postDelayed(this, topologyDelays[topologyStep])
             else topologyQueued = false
         }
     }
@@ -228,7 +244,7 @@ class AudioController(private val context: Context) {
         }
         topologyQueued = true
         topologyStep = 0
-        handler.postDelayed(topologyCheck, 8L)
+        handler.post(topologyCheck)
     }
 
     private fun SessionEngines<Chain>.anyChannelChange(): Boolean {
@@ -349,8 +365,8 @@ class AudioController(private val context: Context) {
             sessions.receive(id, owner, opened)
             if (reading) generation++ // a snapshot started before OPEN/CLOSE cannot overrule it
             queuePlaybackCheck()
-            devices.refresh()
             reconcileSessions()
+            devices.refresh()
         }
     }
 

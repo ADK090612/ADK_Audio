@@ -42,6 +42,9 @@ internal fun EqLibrary(s: Screen, tuning: EarphoneTuning?) {
         val ready = editor != null && !busy
         val active = editor?.saved
         val dirty = remember(editor) { editor?.dirty == true }
+        val unchanged = remember(frame, active, dirty, presets) {
+            if (active != null) !dirty else presets.any { frame.capture(it.name) == it }
+        }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Pill(str(R.string.eq_mine), Modifier.weight(1f), Glyph.LAYERS, enabled = ready, click = list)
             listOf(false, true).forEach { redo ->
@@ -60,7 +63,7 @@ internal fun EqLibrary(s: Screen, tuning: EarphoneTuning?) {
             if (dirty) Caption(str(R.string.eq_modified), highlight = true)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill(str(R.string.save), Modifier.weight(.85f), accent = dirty, enabled = ready) {
+            if (!unchanged) Pill(str(R.string.save), Modifier.weight(.85f), accent = dirty, enabled = ready) {
                 if (active == null) page = LibraryPage.SAVE
                 else s.vm.savePreset(frame.capture(active.name), active.name, scope)
             }

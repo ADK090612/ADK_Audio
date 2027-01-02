@@ -3,6 +3,9 @@ package com.adk.audio.ui
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.widget.ProgressBar
+import android.text.format.Formatter
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -10,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.unit.IntOffset
@@ -24,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adk.audio.AudioApp
 import com.adk.audio.BuildConfig
 import com.adk.audio.R
+import com.adk.audio.platform.AppUpdateState
 import com.adk.audio.ui.theme.LocalNight
 
 internal fun deviceProgressBar(context: Context, dark: Boolean): ProgressBar =
@@ -31,12 +36,44 @@ internal fun deviceProgressBar(context: Context, dark: Boolean): ProgressBar =
         null, android.R.attr.progressBarStyleSmall).apply { isIndeterminate = true }
 
 @Composable
+internal fun UpdateDownloadProgress(state: AppUpdateState) {
+    val context = LocalContext.current
+    val progress = state.progress
+    Column(Modifier.widthIn(max = 360.dp).fillMaxWidth(.86f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(str(state.message ?: R.string.update_downloading), textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyMedium)
+        if (progress == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+        if (state.message == R.string.update_downloading) {
+            val received = Formatter.formatShortFileSize(context, state.downloadedBytes)
+            val total = state.totalBytes
+            Text(if (progress != null && total != null)
+                str(R.string.update_download_progress, (progress * 100).toInt(), received,
+                    Formatter.formatShortFileSize(context, total))
+            else str(R.string.update_download_received, received),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
 internal fun ColumnScope.AppUpdatePage() {
     val updates = (LocalContext.current.applicationContext as AudioApp).runtime.updates
     val state by updates.state.collectAsStateWithLifecycle()
     var resultOpen by rememberSaveable { mutableStateOf(false) }
     val night = LocalNight.current
-    val loadingLabel = str(R.string.update_checking)
+    val loadingLabel = str(state.message ?: R.string.update_checking)
+    val status = state.message?.takeIf {
+        !state.busy && it in setOf(R.string.update_current, R.string.update_available)
+    }
+    val statusOpacity = remember { Animatable(0f) }
+    LaunchedEffect(status) {
+        statusOpacity.snapTo(0f)
+        if (status != null) statusOpacity.animateTo(1f, tween(1400))
+    }
     val backdropY = LocalUpdateBackdropY.current
     var bodyTop by remember { mutableFloatStateOf(0f) }
     var titleHeight by remember { mutableFloatStateOf(0f) }
@@ -49,10 +86,14 @@ internal fun ColumnScope.AppUpdatePage() {
             Text(str(R.string.app_name) + " " + BuildConfig.VERSION_NAME,
                 modifier = Modifier.onGloballyPositioned { titleHeight = it.size.height.toFloat() },
                 style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-            if (!state.busy && state.message in setOf(R.string.update_current, R.string.update_available)) {
-                Text(str(state.message!!), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(str(status ?: R.string.update_current), Modifier.fillMaxWidth()
+                .graphicsLayer { alpha = statusOpacity.value }
+                .then(if (status == null) Modifier.clearAndSetSemantics { }
+                    else Modifier.semantics { liveRegion = LiveRegionMode.Polite }),
+                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (state.busy && state.message in setOf(R.string.update_downloading, R.string.update_verifying)) {
+                UpdateDownloadProgress(state)
             }
         }
         Button(onClick = { resultOpen = true; updates.check() }, enabled = !state.busy,

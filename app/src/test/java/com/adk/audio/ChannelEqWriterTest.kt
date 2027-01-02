@@ -122,6 +122,26 @@ class ChannelEqWriterTest {
         n.assertAll(6, 500, -6.5f)
     }
 
+    @Test fun earlyProtectionOnlyRestoresLostAttenuationOnCurrentLayout() {
+        val w = ChannelEqWriter(); val n = Native()
+        n.apply(w, 12, 650, -8f)
+        n.events.clear()
+        n.gains[0] = -12f
+        n.gains[6] = -7.99f
+        n.gains[9] = Float.NaN
+        n.gains[11] = 0f
+        w.protectInput(2, { fail("old layout"); 0f }, n::input)
+        repeat(2) { w.protectInput(12, n.gains::getValue, n::input) }
+        assertEquals(listOf("gain", "gain"), n.events)
+        assertEquals(-12f, n.gains.getValue(0), 0f)
+        assertEquals(-8f, n.gains.getValue(9), 0f)
+        assertEquals(-8f, n.gains.getValue(11), 0f)
+        w.invalidate()
+        w.protectInput(12, { fail("invalid cache"); 0f }, n::input)
+        w.seed(12, levels(0), 3f)
+        w.protectInput(12, { fail("positive gain"); 0f }, n::input)
+    }
+
     @Test fun invalidNativeCountsOrGainNeverWriteAnything() {
         val w = ChannelEqWriter(); val n = Native()
         for (count in listOf(0, -1, 33))

@@ -86,7 +86,9 @@ private fun SingleSource(s: Screen) {
 // Only the handle captures drags. Swiping elsewhere scrolls the page as usual.
 @Composable
 internal fun StagePad(saved: RoomSource, enabled: Boolean, amount: Int, commit: (RoomSource) -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val colors = com.adk.audio.ui.theme.LocalDiagramColors.current
+    val grid = MaterialTheme.colorScheme.onSurface
+    val backdrop = MaterialTheme.colorScheme.onSurface.copy(.055f)
     val latest by rememberUpdatedState(commit)
     var draft by remember(saved) { mutableStateOf<RoomSource?>(null) }
     var pending by remember(saved) { mutableStateOf<RoomSource?>(null) }
@@ -106,7 +108,7 @@ internal fun StagePad(saved: RoomSource, enabled: Boolean, amount: Int, commit: 
     }
     val submitLatest by rememberUpdatedState(::submit)
     Canvas(Modifier.fillMaxWidth().height(150.dp).clip(MaterialTheme.shapes.medium)
-        .background(colors.onSurface.copy(.055f)).pointerInput(saved) {
+        .background(backdrop).pointerInput(saved) {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val origin = Offset(size.width / 2f, size.height * .86f)
@@ -142,10 +144,10 @@ internal fun StagePad(saved: RoomSource, enabled: Boolean, amount: Int, commit: 
         }
         for (n in 1..3) {
             val radius = r*n/3
-            drawArc(colors.onSurface.copy(.19f),210f,120f,false,
+            drawArc(grid.copy(.35f),210f,120f,false,
                 origin-Offset(radius,radius),Size(2*radius,2*radius),style=Stroke(1.dp.toPx()))
         }
-        for (angle in -60..60 step 30) drawLine(colors.onSurface.copy(.11f),origin,at(angle,1f),1.dp.toPx())
+        for (angle in -60..60 step 30) drawLine(grid.copy(.25f),origin,at(angle,1f),1.dp.toPx())
         val point = at(position.angle,position.cm/300f)
         val tint = if (enabled) colors.primary else colors.onSurfaceVariant
         drawLine(tint.copy(.60f),origin,point,2.dp.toPx())

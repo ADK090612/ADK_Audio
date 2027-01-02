@@ -13,6 +13,8 @@ class LanguageTest {
         assertEquals(Language.SYSTEM, Language.stored("invalid"))
         assertEquals(Language.KO, Language.stored("KO"))
         assertEquals(Language.EN, Language.stored("EN"))
+        assertEquals(Language.ZH, Language.stored("ZH"))
+        assertEquals("zh", Language.SYSTEM.resolve(listOf(java.util.Locale.SIMPLIFIED_CHINESE)).language)
     }
 
     @Test fun followPreferredSupportedLanguageAndKeepRegion() {

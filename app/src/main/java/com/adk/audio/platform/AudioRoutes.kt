@@ -167,8 +167,9 @@ class AudioRoutes(
     private val playback = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
             if (!observing) return
-            transition()
             playbackChanged()
+            handler.removeCallbacks(routerEvent)
+            handler.post(routerEvent)
         }
     }
     fun start() {

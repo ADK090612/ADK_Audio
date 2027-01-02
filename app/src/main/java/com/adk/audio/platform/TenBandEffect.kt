@@ -13,37 +13,44 @@ internal class TenBandEffect(private val session: Session, profile: Profile,
     private fun band(index: Int, mb: Int) =
         DynamicsProcessing.EqBand(true, GraphicBands.edges[index], mb / 100f)
 
-    private fun config(profile: Profile, spatial: Boolean, guard: Float? = null): DynamicsProcessing.Config {
+    private fun config(profile: Profile, spatial: Boolean, guard: Float? = null,
+                       channels: Int = 2, stage: StereoStage? = null): DynamicsProcessing.Config {
         val values = GraphicBands.plan(profile.levels).levels
         val eq = DynamicsProcessing.Eq(true, true, centers.size)
         centers.forEachIndexed { i, frequency -> eq.setBand(i, band(i, values.byFrequency.getValue(frequency))) }
         return DynamicsProcessing.Config.Builder(
-            DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
+            DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, channels,
             true, centers.size, false, 0, spatial, if (spatial) centers.size else 0, false
         ).setPreferredFrameDuration(32f)
             .setInputGainAllChannelsTo(guard ?: profile.gainFor(values))
             .setPreEqAllChannelsTo(eq).apply {
-                if (spatial) setPostEqAllChannelsTo(postStage(null, 0))
+                if (spatial && stage != null) {
+                    for (ch in 0 until channels) setPostEqByChannelIndex(ch, postStage(stage, ch, channels))
+                } else if (spatial) setPostEqAllChannelsTo(postStage(null, 0))
             }.build()
     }
 
     private var supportsStage = true
+    // The platform writes every band of even a disabled PostEQ, per channel.
+    // Allocate it on demand and retain it across subsequent spatial edits.
+    private var hasPostEq = profile.spatial
     private var current: StereoStage? = null
     private var unknown = true
     private var appliedChannels = 0
 
     var effect: DynamicsProcessing = run {
         require(session.id > 0)
-        val full = config(profile, true)
-        try { DynamicsProcessing(0, session.id, full) }
+        val initial = config(profile, hasPostEq)
+        try { DynamicsProcessing(0, session.id, initial) }
         catch (failure: RuntimeException) {
             // On S24 an existing player can retain an effect after the controlling
             // process exits. The first initialization can fail while reclaiming it.
             val recovered = if (useSamsungSoundPanel(android.os.Build.MODEL))
-                runCatching { DynamicsProcessing(0, session.id, full) }.getOrNull() else null
+                runCatching { DynamicsProcessing(0, session.id, initial) }.getOrNull() else null
             recovered ?: run {
-                supportsStage = false
-                DynamicsProcessing(0, session.id, config(profile,false))
+                hasPostEq = !hasPostEq
+                supportsStage = hasPostEq
+                DynamicsProcessing(0, session.id, config(profile, hasPostEq))
             }
         }
     }
@@ -55,7 +62,7 @@ internal class TenBandEffect(private val session: Session, profile: Profile,
         }
 
     private fun verifyStage(stage: StereoStage?, channels: Int, write: Boolean): String? {
-        if (!supportsStage) return if (stage == null) null else "PostEQ"
+        if (!hasPostEq) return if (stage == null) null else "PostEQ"
         val request = stage?.takeIf { it.supports(channels) }
         try {
             val changed = unknown || current != request || appliedChannels != channels
@@ -113,27 +120,86 @@ internal class TenBandEffect(private val session: Session, profile: Profile,
         unknown = true
     }
 
-    private fun refreshLayout(profile: Profile) {
+    fun protectInput() {
+        if (effect.hasControl() && effect.enabled)
+            writer.protectInput(effect.channelCount, effect::getInputGainByChannelIndex, effect::setInputGainbyChannel)
+    }
+
+    // An early reset probe is not a replacement for the final all-channel
+    // verification. Avoid blocking the next OPEN on a healthy outgoing insert.
+    fun resetDetected(before: EqualizerState): Boolean = runCatching {
+        if (before.phase != EffectPhase.CONFIRMED || !writer.ready || unknown ||
+            !effect.hasControl() || !effect.enabled) return@runCatching true
+        val channels = effect.channelCount
+        if (channels != configuredChannels || channels !in 1..32) return@runCatching true
+        val gain = before.preampDb ?: return@runCatching true
+        for (ch in listOf(0, channels - 1).distinct()) {
+            val actualGain = effect.getInputGainByChannelIndex(ch)
+            if (!actualGain.isFinite() || abs(actualGain - gain) > .05f) return@runCatching true
+            val eq = effect.getPreEqByChannelIndex(ch)
+            if (!eq.isInUse || !eq.isEnabled || eq.bandCount != centers.size) return@runCatching true
+            for (i in centers.indices) {
+                val actual = eq.getBand(i)
+                if (!actual.isEnabled || !actual.gain.isFinite() || !actual.cutoffFrequency.isFinite() ||
+                    abs(actual.cutoffFrequency - GraphicBands.edges[i]) > .5f ||
+                    (actual.gain * 100).roundToInt() != before.readback.byFrequency[centers[i]])
+                    return@runCatching true
+            }
+            if (hasPostEq) {
+                val post = effect.getPostEqByChannelIndex(ch)
+                if (!post.isInUse || post.isEnabled != (current != null) || post.bandCount != centers.size)
+                    return@runCatching true
+                val stage = current
+                if (stage != null) for (i in centers.indices) {
+                    val actual = post.getBand(i)
+                    if (!actual.isEnabled || !actual.gain.isFinite() || !actual.cutoffFrequency.isFinite() ||
+                        abs(actual.cutoffFrequency - GraphicBands.edges[i]) > .5f ||
+                        abs(actual.gain * 100 - stage.bandMb(ch, i, channels)) > .5f)
+                        return@runCatching true
+                }
+            }
+        }
+        false
+    }.getOrDefault(true)
+
+    private fun refreshLayout(profile: Profile, requested: StereoStage?) {
         val old = effect
         check(old.hasControl())
+        val count = old.channelCount
+        check(count in 1..32)
         val guard = writer.guardFor(profile.gainFor(GraphicBands.plan(profile.levels).levels))
         // The native engine can report a new count while retaining its old DSP arrays.
         // A new public wrapper reinitializes that architecture on the SAME insert.
         // Keep the old client alive and enabled until its fully seeded successor owns it.
-        val next = DynamicsProcessing(0, session.id, config(profile, supportsStage, guard))
+        val stage = requested?.takeIf { supportsStage && it.supports(count) }
+        var spatial = stage != null || (hasPostEq && count == configuredChannels)
+        val next = try {
+            DynamicsProcessing(0, session.id, config(profile, spatial, guard, count, stage))
+        } catch (failure: RuntimeException) {
+            if (spatial == hasPostEq) throw failure
+            // If a device rejects an architecture change, retain the last working one.
+            spatial = hasPostEq
+            val fallback = DynamicsProcessing(0, session.id, config(profile, spatial, guard, count))
+            supportsStage = spatial
+            fallback
+        }
+        val actual: Int
         try {
             check(next.hasControl() && next.setEnabled(true) == 0)
+            actual = next.channelCount
+            check(actual in 1..32)
         } catch (failure: RuntimeException) {
             next.release()
             throw failure
         }
         effect = next
-        configuredChannels = next.channelCount
+        configuredChannels = actual
+        hasPostEq = spatial
         invalidate()
         writer.seed(configuredChannels, GraphicBands.plan(profile.levels).levels, guard)
-        current = null
+        current = stage.takeIf { spatial && count == actual }
         appliedChannels = configuredChannels
-        unknown = false
+        unknown = count != actual
         try { replaced(next) }
         finally { runCatching { old.setControlStatusListener(null); old.setEnableStatusListener(null); old.release() } }
     }
@@ -171,11 +237,17 @@ internal class TenBandEffect(private val session: Session, profile: Profile,
             try {
                 val result = inspect(base, profile, write, requestedStage)
                 val repair = result.phase == EffectPhase.MISMATCH || (supportsStage && result.spatialError != null)
-                if (!write || attempt == 1 || !repair) return result
+                if (!write || attempt == 1 || !repair) {
+                    if (write && !repair && result.phase == EffectPhase.CONFIRMED)
+                        configuredChannels = result.verifiedChannels
+                    return result
+                }
+                if (effect.channelCount != configuredChannels) refreshLayout(profile, requestedStage)
             } catch (failure: RuntimeException) {
                 invalidate()
                 if (!write || attempt == 1 || !effect.hasControl()) throw failure
-                if (failure is IllegalArgumentException) refreshLayout(profile)
+                if (failure is IllegalArgumentException || effect.channelCount != configuredChannels)
+                    refreshLayout(profile, requestedStage)
             }
         }
         error("Unreachable")
@@ -191,15 +263,22 @@ internal class TenBandEffect(private val session: Session, profile: Profile,
         val gain = profile.gainFor(plan.levels)
         var channels = effect.channelCount
         check(channels in 1..32)
-        if (write && channels != configuredChannels) {
-            refreshLayout(profile)
+        val upgrade = !hasPostEq && supportsStage && requestedStage?.supports(channels) == true
+        if (write && upgrade) {
+            refreshLayout(profile, requestedStage)
             channels = effect.channelCount
             check(channels in 1..32 && channels == configuredChannels)
+        } else if (write && channels != configuredChannels) {
+            // Try the public indexed setters first. Many native engines already
+            // resized their DSP; rebuilding their architecture would reset EQ
+            // and rewrite every parameter before the new format can use it.
+            // A stale native layout is rebuilt by the bounded repair above.
+            invalidate()
         }
         if (write) {
             writeBands(plan.levels, gain, channels)
         }
-        val stageError = verifyStage(requestedStage, channels, write)
+        val stageError = verifyStage(requestedStage?.takeIf { it.supports(channels) }, channels, write)
         val levels = mutableMapOf<Int, Int>()
         var matched = true
         var gainConfirmed = true

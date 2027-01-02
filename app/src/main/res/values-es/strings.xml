@@ -314,7 +314,10 @@
     <string name="update_local_newer">La versión instalada es más reciente que la de GitHub.</string>
     <string name="update_source_differs">La versión coincide, pero los archivos de código son diferentes.</string>
     <string name="update_check_failed">No se pudieron buscar actualizaciones. Revisa la conexión y el acceso a GitHub e inténtalo de nuevo.</string>
-    <string name="update_downloading">Descargando y verificando el APK.</string>
+    <string name="update_downloading">Descargando la actualización.</string>
+    <string name="update_verifying">Descarga completada · Verificando el APK.</string>
+    <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
+    <string name="update_download_received">%1$s descargados</string>
     <string name="update_ready">APK verificado. Pulsa instalar para actualizar.</string>
     <string name="update_download_failed">No se pudo descargar o verificar el APK. El paquete, la versión y la firma deben ser compatibles.</string>
     <string name="update_allow_install">Permite instalar desde esta aplicación, vuelve y pulsa instalar de nuevo.</string>
@@ -332,5 +335,5 @@
     <string name="update_settings">Ajustes y estado de actualizaciones</string>
     <string name="release_notes">Ver notas de la versión</string>
     <string name="release_notes_012">• Se añadieron ajustes del dispositivo y registro del modelo en la primera conexión.\n• Se unificó el color de acento de los temas oscuro y claro.\n• Se añadieron consultas de versión en GitHub y descarga, verificación e instalación de APK compatibles.\n• El widget muestra salida, EQ, efecto de sala, canales y un fondo que reacciona al audio.\n• Se simplificó la descripción de los altavoces.</string>
-    <string name="release_notes_013">Optimización de cálculos y corrección de errores</string>
+    <string name="release_notes_013">• Mejorados los efectos al cambiar de canales y aplicaciones.\n• Añadidos el progreso y tamaño de descarga y renovada la pantalla de actualizaciones.\n• Actualizado el icono y unificados los colores de gráficos y diagramas entre temas.\n• Mejorados los ajustes de notificaciones del EQ.\n• Añadido chino simplificado.</string>
 </resources>

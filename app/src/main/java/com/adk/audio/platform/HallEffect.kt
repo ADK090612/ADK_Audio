@@ -20,6 +20,12 @@ internal class HallEffect(private val changed: (Boolean) -> Unit) {
 
     private var earlySupported = true
 
+    private fun matches(r: EnvironmentalReverb.Settings, plan: ReverbPlan, send: Int) =
+        r.decayTime == plan.decayMs && r.decayHFRatio.toInt() == plan.hfRatio &&
+            r.roomLevel.toInt() == send && r.diffusion.toInt() == plan.diffusion &&
+            r.density.toInt() == plan.density && r.roomHFLevel.toInt() == plan.roomHfMb &&
+            r.reverbLevel.toInt() == -200
+
     // Some implementations expose the early pair as no-ops. Only report an exact readback.
     private fun early(e: EnvironmentalReverb, plan: ReverbPlan) {
         if (!earlySupported) return
@@ -74,6 +80,15 @@ internal class HallEffect(private val changed: (Boolean) -> Unit) {
             }
             if (!e.hasControl()) return HallState(HallStatus.NO_CONTROL)
             if (write) {
+                // A decoder can reset the native parameters without changing
+                // session or control. Invalidate the cache before diffing, and
+                // restore this insert in place instead of dropping the tail.
+                target?.let { (plan, level) ->
+                    val actual = e.properties
+                    if (!matches(actual, plan, level) || earlySupported &&
+                        (actual.reflectionsDelay != plan.delayMs || actual.reflectionsLevel.toInt() != plan.earlyMb))
+                        target = null
+                }
                 val previous = target
                 val old = previous?.first
                 if (previous == null || old != venue || previous.second != send) {
@@ -91,10 +106,7 @@ internal class HallEffect(private val changed: (Boolean) -> Unit) {
                 e.turnOn()
             }
             val r = e.properties
-            check(e.hasControl() && e.enabled && r.decayTime == venue.decayMs &&
-                r.decayHFRatio.toInt() == venue.hfRatio && r.roomLevel.toInt() == send &&
-                r.diffusion.toInt() == venue.diffusion && r.density.toInt() == venue.density &&
-                r.roomHFLevel.toInt() == venue.roomHfMb && r.reverbLevel.toInt() == -200)
+            check(e.hasControl() && e.enabled && matches(r, venue, send))
             HallState(HallStatus.CONFIRMED, r.decayTime, r.decayHFRatio.toInt(), r.roomLevel.toInt(),
                 r.roomHFLevel.toInt(), r.reflectionsDelay.takeIf {
                     earlySupported && venue.earlyMb > -9000 && it == venue.delayMs && r.reflectionsLevel.toInt() == venue.earlyMb

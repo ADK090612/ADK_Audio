@@ -32,7 +32,18 @@ internal class SessionEngines<T : Any>(private val create: () -> T, private val 
             val next = select(listOf(prior, incoming)).last()
             return try { listOf(apply(0, next)) } finally { select(targets) }
         }
-        return select(targets).mapIndexed(apply)
+        // Snapshot order keeps the outgoing player first. Its channel readback
+        // can take a full audio buffer or more. Attach the newcomer first but
+        // preserve the primary session and result order for the UI.
+        val secondIsNew = targets.size == 2 &&
+            engines[targets[0].id]?.first?.sameEngine(targets[0]) == true &&
+            engines[targets[1].id]?.first?.sameEngine(targets[1]) != true
+        val selected = select(targets)
+        if (secondIsNew) {
+            val second = apply(1, selected[1])
+            return listOf(apply(0, selected[0]), second)
+        }
+        return selected.mapIndexed(apply)
     }
 
     fun forEach(action: (T) -> Unit) = engines.values.forEach { action(it.second) }

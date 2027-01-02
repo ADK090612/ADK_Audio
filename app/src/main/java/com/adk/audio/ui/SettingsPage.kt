@@ -123,7 +123,7 @@ fun ColumnScope.SettingsPage(s: Screen, wide: Boolean) {
             }
             ConfirmOffSwitch(prefs.background) { on -> vm.change { it.copy(background = on) } }
             val context = LocalContext.current
-            if (prefs.background && android.os.Build.VERSION.SDK_INT < 33) {
+            if (prefs.background) {
                 Pill(str(R.string.eq_notifications)) {
                     runCatching {
                         EqualizerService.ensureChannel(context)

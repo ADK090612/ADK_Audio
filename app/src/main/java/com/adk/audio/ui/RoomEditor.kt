@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -157,12 +158,13 @@ private fun Percent(title: String, value: Int, commit: (Int) -> Unit) {
 /** Axonometric projection of the actual dimensions. Draw the selected surface last. */
 @Composable
 private fun RoomDiagram(room: RoomSpec, selected: Int, source: RoomSource, distance: Double, modifier: Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Canvas(modifier) { drawRoomDiagram(room, selected, source, distance, colors) }
+    val colors = com.adk.audio.ui.theme.LocalDiagramColors.current
+    val grid = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier) { drawRoomDiagram(room, selected, source, distance, colors, grid) }
 }
 
 internal fun DrawScope.drawRoomDiagram(room: RoomSpec, selected: Int, source: RoomSource,
-    distance: Double, colors: ColorScheme) {
+    distance: Double, colors: ColorScheme, grid: Color = colors.onSurface) {
         val dx = Offset(.86f, .39f) * room.width.toFloat()
         val dy = Offset(-.69f, .5f) * room.length.toFloat()
         val dz = Offset(0f, -room.height.toFloat())
@@ -187,7 +189,7 @@ internal fun DrawScope.drawRoomDiagram(room: RoomSpec, selected: Int, source: Ro
                 drawPath(path, colors.primary, style = Stroke(1.6.dp.toPx()))
             } else {
                 drawPath(path, colors.onSurface.copy(.025f))
-                drawPath(path, colors.onSurface.copy(.26f), style = Stroke(.9.dp.toPx()))
+                drawPath(path, grid.copy(.40f), style = Stroke(.9.dp.toPx()))
             }
         }
         val theta = Math.toRadians(source.angle.toDouble())

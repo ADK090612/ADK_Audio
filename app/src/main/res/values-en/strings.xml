@@ -314,7 +314,10 @@
     <string name="update_local_newer">The installed app has a higher version than the source on GitHub.</string>
     <string name="update_source_differs">The version matches, but this build and the source files on GitHub differ.</string>
     <string name="update_check_failed">Could not check for updates. Check your network connection and GitHub access, then try again.</string>
-    <string name="update_downloading">Downloading and verifying the update APK.</string>
+    <string name="update_downloading">Downloading the update.</string>
+    <string name="update_verifying">Download complete · Verifying the APK.</string>
+    <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
+    <string name="update_download_received">%1$s downloaded</string>
     <string name="update_ready">APK verification passed. Tap install to update.</string>
     <string name="update_download_failed">Could not download or verify the APK. Its package, version and signing certificate must be compatible with this app.</string>
     <string name="update_allow_install">Allow this app to install updates, then return and tap install again.</string>
@@ -332,5 +335,5 @@
     <string name="update_settings">Update settings and status</string>
     <string name="release_notes">View release notes</string>
     <string name="release_notes_012">• Added device settings and first-connection model registration prompts.\n• Matched the primary accent in dark and light themes.\n• Added GitHub version checks and compatible APK downloads, verification and installation.\n• Widgets show the output, EQ name, room effect, speaker channels and audio-reactive background.\n• Simplified the speaker layout description.</string>
-    <string name="release_notes_013">Performance optimizations and bug fixes</string>
+    <string name="release_notes_013">• Improved audio effects during channel and app changes.\n• Added download progress and size, and refreshed the update screen.\n• Updated the app icon and matched chart and diagram colors across themes.\n• Improved EQ notification settings.\n• Added Simplified Chinese.</string>
 </resources>

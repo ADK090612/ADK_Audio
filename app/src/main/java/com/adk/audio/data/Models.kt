@@ -10,7 +10,8 @@ enum class RenderHint {
 enum class Theme { SYSTEM, DARK, LIGHT }
 enum class Language(val tag: String, val nativeLabel: String) {
     SYSTEM("", ""), KO("ko", "한국어"), EN("en", "English"), JA("ja", "日本語"),
-    ES("es", "Español"), FR("fr", "Français"), DE("de", "Deutsch"), PT("pt", "Português");
+    ES("es", "Español"), FR("fr", "Français"), DE("de", "Deutsch"), PT("pt", "Português"),
+    ZH("zh", "中文（简体）");
 
     fun resolve(preferred: List<java.util.Locale>): java.util.Locale {
         if (this != SYSTEM) return java.util.Locale.forLanguageTag(tag)

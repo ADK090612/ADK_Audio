@@ -314,7 +314,10 @@
     <string name="update_local_newer">A versão instalada é mais recente que a do GitHub.</string>
     <string name="update_source_differs">A versão corresponde, mas os arquivos de código são diferentes.</string>
     <string name="update_check_failed">Não foi possível buscar atualizações. Verifique a conexão e o acesso ao GitHub e tente novamente.</string>
-    <string name="update_downloading">Baixando e verificando o APK.</string>
+    <string name="update_downloading">Baixando a atualização.</string>
+    <string name="update_verifying">Download concluído · Verificando o APK.</string>
+    <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
+    <string name="update_download_received">%1$s baixados</string>
     <string name="update_ready">APK verificado. Toque em instalar para atualizar.</string>
     <string name="update_download_failed">Não foi possível baixar ou verificar o APK. O pacote, a versão e a assinatura devem ser compatíveis.</string>
     <string name="update_allow_install">Permita instalações por este aplicativo, volte e toque em instalar novamente.</string>
@@ -332,5 +335,5 @@
     <string name="update_settings">Configurações e estado das atualizações</string>
     <string name="release_notes">Ver notas da versão</string>
     <string name="release_notes_012">• Adicionados ajustes do dispositivo e registro do modelo na primeira conexão.\n• Unificada a cor de destaque dos temas claro e escuro.\n• Adicionadas consulta ao GitHub e transferência, verificação e instalação de APKs compatíveis.\n• O widget mostra saída, EQ, efeito de sala, canais e fundo que reage ao áudio.\n• Simplificada a descrição dos alto-falantes.</string>
-    <string name="release_notes_013">Otimização dos cálculos e correção de erros</string>
+    <string name="release_notes_013">• Efeitos de áudio aprimorados ao alternar canais e aplicativos.\n• Adicionados progresso e tamanho do download e renovada a tela de atualizações.\n• Ícone atualizado e cores dos gráficos e diagramas unificadas entre os temas.\n• Configurações de notificações do EQ aprimoradas.\n• Adicionado chinês simplificado.</string>
 </resources>

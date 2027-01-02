@@ -314,7 +314,10 @@
     <string name="update_local_newer">Die installierte Version ist neuer als die auf GitHub.</string>
     <string name="update_source_differs">Gleiche Version, aber unterschiedliche Quelldateien.</string>
     <string name="update_check_failed">Updates konnten nicht geprüft werden. Netzwerk und GitHub-Zugriff prüfen und erneut versuchen.</string>
-    <string name="update_downloading">Update-APK wird heruntergeladen und geprüft.</string>
+    <string name="update_downloading">Update wird heruntergeladen.</string>
+    <string name="update_verifying">Download abgeschlossen · APK wird geprüft.</string>
+    <string name="update_download_progress">%1$d%% · %2$s / %3$s</string>
+    <string name="update_download_received">%1$s heruntergeladen</string>
     <string name="update_ready">APK geprüft. Zum Aktualisieren auf Installieren tippen.</string>
     <string name="update_download_failed">APK konnte nicht geladen oder geprüft werden. Paket, Version und Signatur müssen kompatibel sein.</string>
     <string name="update_allow_install">Installation durch diese App erlauben, zurückkehren und erneut auf Installieren tippen.</string>
@@ -332,5 +335,5 @@
     <string name="update_settings">Update-Einstellungen und Status</string>
     <string name="release_notes">Versionshinweise anzeigen</string>
     <string name="release_notes_012">• Geräteeinstellungen und Modellregistrierung bei der ersten Verbindung hinzugefügt.\n• Akzentfarbe für dunkles und helles Design vereinheitlicht.\n• GitHub-Versionsprüfung sowie Download, Prüfung und Installation kompatibler APKs hinzugefügt.\n• Widgets zeigen Ausgabe, EQ, Raumeffekt, Lautsprecherkanäle und einen auf Audio reagierenden Hintergrund.\n• Beschreibung der Lautsprecheranordnung vereinfacht.</string>
-    <string name="release_notes_013">Leistungsoptimierungen und Fehlerbehebungen</string>
+    <string name="release_notes_013">• Audioeffekte beim Kanal- und App-Wechsel verbessert.\n• Downloadfortschritt und Größe ergänzt sowie die Updateansicht überarbeitet.\n• App-Symbol aktualisiert und Diagrammfarben in beiden Designs vereinheitlicht.\n• EQ-Benachrichtigungseinstellungen verbessert.\n• Vereinfachtes Chinesisch hinzugefügt.</string>
 </resources>

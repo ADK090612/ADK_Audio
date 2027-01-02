@@ -284,7 +284,6 @@ fun EqualizerPage(s: Screen, wide: Boolean, p: com.adk.audio.data.Profile = s.pr
 
 @Composable
 internal fun MiniCurve(low: Float, high: Float, read: () -> List<Int>) {
-    val night = LocalNight.current
     val grid = MaterialTheme.colorScheme.onSurface.copy(.14f)
     Canvas(Modifier.fillMaxWidth().height(45.dp)) {
         val values = read()
@@ -292,10 +291,7 @@ internal fun MiniCurve(low: Float, high: Float, read: () -> List<Int>) {
         val step = size.width/max(1,values.size-1)
         drawLine(grid,Offset(0f,y(0f)),Offset(size.width,y(0f)),1.dp.toPx())
         val path = Path()
-        val colors = values.map {
-            val rgb = bandColor(it/100f)
-            if (night) rgb else lerp(rgb, Color.Black, .28f)
-        }
+        val colors = values.map { bandColor(it/100f) }
         values.forEachIndexed { i,v ->
             val x = step*i
             if (i == 0) path.moveTo(x,y(v/100f))
